@@ -46,6 +46,11 @@
 
     <label class="field" for="bidCardName">Card name</label>
     <input id="bidCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+    <div class="search-row hidden" id="bidSearchRow">
+      <button type="button" class="chip" data-search="cardladder">CardLadder</button>
+      <button type="button" class="chip" data-search="ebay">eBay sold</button>
+      <button type="button" class="chip" data-search="point130">130point</button>
+    </div>
 
     <label class="field" for="comp1">Sold price (AUD)</label>
     <input id="comp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
@@ -103,6 +108,7 @@
       <label class="field" for="yourBid">Your bid (USD)</label>
       <input id="yourBid" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       <p class="hint" id="yourBidAud"></p>
+      <button type="button" class="btn secondary" id="addTrackerFromBid">Add to tracker</button>
     </details>
 
     <details class="fold" id="bidDetails" data-fold="bidDetails">
@@ -306,10 +312,25 @@
     <p class="note">After the first load, the calculator works offline with the last saved dollar rate.</p>
   </section>
 
+  <section class="panel" id="panel-tools" data-panel="tools">
+    <div id="toolsMenu">
+      <div class="hero slim">
+        <div class="kicker">Tools</div>
+        <div class="verdict-line">Pick one. The rest stay out of the way.</div>
+      </div>
+      <div class="tool-grid" id="toolGrid"></div>
+    </div>
+    <div id="toolView" class="hidden">
+      <button type="button" class="text-btn" id="toolBack">Back to tools</button>
+      <div id="toolBody"></div>
+    </div>
+  </section>
+
   <nav class="nav" aria-label="Main">
     <button type="button" class="on" data-tab="bid">Max Bid</button>
     <button type="button" data-tab="sell">Sell</button>
     <button type="button" data-tab="show">Show</button>
+    <button type="button" data-tab="tools">Tools</button>
     <button type="button" data-tab="history">History</button>
     <button type="button" data-tab="settings">Settings</button>
   </nav>
@@ -317,5 +338,6 @@
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/tools.js"></script>
 </body>
 </html>

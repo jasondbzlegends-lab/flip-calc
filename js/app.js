@@ -939,7 +939,7 @@
     document.querySelectorAll('.nav button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === name);
     });
-    $('clearBtn').style.visibility = (name === 'history' || name === 'settings') ? 'hidden' : 'visible';
+    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools') ? 'hidden' : 'visible';
     if (name === 'history') renderHistory();
     window.scrollTo(0, 0);
   }
@@ -956,7 +956,12 @@
       $(id).addEventListener('input', function () {
         setCardName($(id).value);
         persistForm();
+        if (window.FlipTools) window.FlipTools.syncSearch();
       });
+    });
+    var addTracker = $('addTrackerFromBid');
+    if (addTracker) addTracker.addEventListener('click', function () {
+      if (window.FlipTools) window.FlipTools.addFromBid();
     });
     $('shareBid').addEventListener('click', function () { shareTab('bid'); });
     $('shareShow').addEventListener('click', function () { shareTab('show'); });

@@ -26,6 +26,8 @@ jobs:
         run: node tests/math.test.js
       - name: Run share tests
         run: node tests/share.test.js
+      - name: Run tool tests
+        run: node tests/tools.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

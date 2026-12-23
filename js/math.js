@@ -345,6 +345,177 @@
     };
   }
 
+  function calcLot(input) {
+    var settings = input.settings || DEFAULTS;
+    var platform = platformById(settings, input.platformId || 'whatnot');
+    var fx = num(input.fx, num(settings.fx, FALLBACK_FX));
+    var lot = num(input.lotPrice, NaN);
+    if (!Number.isFinite(lot) || lot < 0) return { ok: false, reason: 'no-lot' };
+    var lotAud = input.currency === 'USD' ? lot * fx : lot;
+    var cards = (input.cards || []).map(function (card) {
+      return { name: card.name || '', comp: num(card.comp, 0) };
+    }).filter(function (card) { return card.comp > 0; });
+    if (!cards.length) return { ok: false, reason: 'no-cards' };
+    var totalComp = cards.reduce(function (sum, card) { return sum + card.comp; }, 0);
+    var rows = cards.map(function (card) {
+      var share = card.comp / totalComp;
+      var cost = lotAud * share;
+      var net = netFromSale(card.comp, platform);
+      return {
+        name: card.name,
+        comp: card.comp,
+        share: share,
+        cost: cost,
+        net: net,
+        profit: net - cost,
+        paysBackLot: net >= lotAud
+      };
+    });
+    var totalNet = rows.reduce(function (sum, row) { return sum + row.net; }, 0);
+    var profit = totalNet - lotAud;
+    return {
+      ok: true,
+      lotAud: lotAud,
+      lotUsd: fx > 0 ? lotAud / fx : 0,
+      totalComp: totalComp,
+      totalNet: totalNet,
+      profit: profit,
+      roi: lotAud > 0 ? profit / lotAud : 0,
+      rows: rows,
+      paybackCards: rows.filter(function (row) { return row.paysBackLot; })
+    };
+  }
+
+  function calcGrade(input) {
+    var settings = input.settings || DEFAULTS;
+    var platform = platformById(settings, input.platformId || 'whatnot');
+    var raw = num(input.rawComp, NaN);
+    var psa9 = num(input.psa9Comp, NaN);
+    var psa10 = num(input.psa10Comp, NaN);
+    if (!(raw > 0) || !(psa9 > 0) || !(psa10 > 0)) return { ok: false, reason: 'no-comps' };
+    var fee = num(input.gradeFee, 40);
+    var ship = num(input.shipBoth, 30);
+    var chance = num(input.psa10ChancePct, 30) / 100;
+    if (chance < 0) chance = 0;
+    if (chance > 1) chance = 1;
+    var gradeCost = fee + ship;
+    var expectedSale = chance * psa10 + (1 - chance) * psa9;
+    var expectedNet = netFromSale(expectedSale, platform) - gradeCost;
+    var rawNet = netFromSale(raw, platform);
+    return {
+      ok: true,
+      gradeCost: gradeCost,
+      expectedSale: expectedSale,
+      expectedNet: expectedNet,
+      rawNet: rawNet,
+      edge: expectedNet - rawNet,
+      verdict: expectedNet > rawNet ? 'GRADE' : 'SELL RAW'
+    };
+  }
+
+  function calcEbayUs(input) {
+    var settings = input.settings || DEFAULTS;
+    var platform = platformById(settings, input.platformId || 'ebay');
+    var fx = num(input.fx, num(settings.fx, FALLBACK_FX));
+    var item = num(input.itemUsd, NaN);
+    if (!Number.isFinite(item) || item < 0) return { ok: false, reason: 'no-item' };
+    var ship = num(input.shipUsd, 0);
+    var forwarder = num(input.forwarderUsd, 0);
+    var subtotal = item + ship + forwarder;
+    var gst = input.gstOn === false ? 0 : subtotal * 0.10;
+    var landedUsd = subtotal + gst;
+    var landedAud = landedUsd * fx;
+    var comp = num(input.compAud, NaN);
+    var result = {
+      ok: true,
+      subtotalUsd: subtotal,
+      gstUsd: gst,
+      landedUsd: landedUsd,
+      landedAud: landedAud,
+      compAud: Number.isFinite(comp) ? comp : null,
+      net: null,
+      profit: null
+    };
+    if (comp > 0) {
+      result.net = netFromSale(comp, platform);
+      result.profit = result.net - landedAud;
+    }
+    return result;
+  }
+
+  function calcOffer(input) {
+    var settings = input.settings || DEFAULTS;
+    var platform = platformById(settings, input.platformId || 'whatnot');
+    var asking = num(input.askingAud, NaN);
+    var comp = num(input.compAud, NaN);
+    if (!(asking > 0) || !(comp > 0)) return { ok: false, reason: 'need-prices' };
+    var net = netFromSale(comp, platform);
+    var minProfit = num(settings.minProfitAud, DEFAULTS.minProfitAud);
+    var walkAway = net - minProfit;
+    var opening = Math.min(asking, walkAway) * 0.85;
+    if (opening > walkAway) opening = walkAway;
+    var counter = Math.min(walkAway, (opening + walkAway) / 2);
+    return {
+      ok: true,
+      net: net,
+      opening: opening,
+      counter: counter,
+      walkAway: walkAway
+    };
+  }
+
+  function stackVerdict(askAud, compAud, settings, platformId) {
+    var platform = platformById(settings || DEFAULTS, platformId || 'cardshow');
+    var ask = num(askAud, NaN);
+    var comp = num(compAud, NaN);
+    if (!(ask > 0) || !(comp > 0)) return null;
+    var net = netFromSale(comp, platform);
+    var target = targetProfitFor(comp, settings || DEFAULTS, null);
+    var maxOffer = net - target;
+    var verdict = 'Pass';
+    if (ask <= maxOffer + 1e-9) verdict = 'Buy';
+    else if (ask <= net + 1e-9) verdict = 'Thin';
+    return { ask: ask, comp: comp, net: net, maxOffer: maxOffer, verdict: verdict };
+  }
+
+  function summarizeFlips(rows) {
+    var byPerson = {};
+    var byMonth = {};
+    var bought = 0;
+    var soldProfit = 0;
+    (rows || []).forEach(function (row) {
+      var person = row.person || 'Jason';
+      var month = String(row.date || '').slice(0, 7) || 'unknown';
+      if (!byPerson[person]) byPerson[person] = { spent: 0, sales: 0, profit: 0, count: 0 };
+      if (!byMonth[month]) byMonth[month] = { spent: 0, sales: 0, profit: 0, count: 0 };
+      var cost = num(row.buyAud, 0);
+      var sale = num(row.saleAud, 0);
+      byPerson[person].spent += cost;
+      byPerson[person].count += 1;
+      byMonth[month].spent += cost;
+      byMonth[month].count += 1;
+      bought += cost;
+      if (row.status === 'Sold') {
+        var profit = sale - cost;
+        byPerson[person].sales += sale;
+        byPerson[person].profit += profit;
+        byMonth[month].sales += sale;
+        byMonth[month].profit += profit;
+        soldProfit += profit;
+      }
+    });
+    return { byPerson: byPerson, byMonth: byMonth, spent: bought, soldProfit: soldProfit };
+  }
+
+  function searchUrls(query) {
+    var q = encodeURIComponent(String(query || '').trim());
+    return {
+      cardladder: 'https://www.cardladder.com/search?q=' + q,
+      ebay: 'https://www.ebay.com.au/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',
+      point130: 'https://130point.com/sales/?q=' + q
+    };
+  }
+
   return {
     FALLBACK_FX: FALLBACK_FX,
     DEFAULTS: DEFAULTS,
@@ -367,6 +538,13 @@
     calcShow: calcShow,
     calcSellPrice: calcSellPrice,
     listPrice: listPrice,
-    platformById: platformById
+    platformById: platformById,
+    calcLot: calcLot,
+    calcGrade: calcGrade,
+    calcEbayUs: calcEbayUs,
+    calcOffer: calcOffer,
+    stackVerdict: stackVerdict,
+    summarizeFlips: summarizeFlips,
+    searchUrls: searchUrls
   };
 });
