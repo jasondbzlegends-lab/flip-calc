@@ -39,6 +39,10 @@ check('Whatnot, comp 45, FX 1.5206, 1 card: max bid US$19.39 and profit A$4.50',
   assert.strictEqual(r2(r.targetProfit), 4.50);
 });
 
+check('US$19.39 at FX 1.5206 is about A$29.48', () => {
+  assert.strictEqual(r2(M.usdToAud(19.39, FX)), 29.48);
+});
+
 check('eBay max bid is lower than Whatnot for the same A$45 comp', () => {
   const wn = maxBid({ platformId: 'whatnot' });
   const eb = maxBid({ platformId: 'ebay' });

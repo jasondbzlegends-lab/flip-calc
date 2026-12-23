@@ -138,6 +138,19 @@
     return 'US$' + M.round2(x).toFixed(2);
   }
 
+  function moneyUsdAud(x) {
+    if (!(x > 0)) return "Don't buy";
+    var usd = M.round2(x);
+    var aud = M.round2(M.usdToAud(usd, currentFx()));
+    return 'US$' + usd.toFixed(2) + ' (≈ ' + moneyAud(aud) + ')';
+  }
+
+  function moneyAudUsd(x) {
+    var aud = M.round2(x);
+    var usd = M.round2(M.audToUsd(aud, currentFx()));
+    return moneyAud(aud) + ' (≈ US$' + usd.toFixed(2) + ')';
+  }
+
   function pct(x) {
     return (x * 100).toFixed(1) + '%';
   }
@@ -384,9 +397,9 @@
     } else {
       parts.push('comp A$' + M.round2(state.compUsed));
       if (state.tab === 'show') {
-        parts.push('offer up to A$' + M.round2(state.result).toFixed(2) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
+        parts.push('offer up to ' + moneyAudUsd(state.result) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
       } else if (state.result > 0) {
-        parts.push('bid up to US$' + M.round2(state.result).toFixed(2) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
+        parts.push('bid up to ' + moneyUsdAud(state.result) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
       } else {
         parts.push("don't buy on " + platformName(state.platform));
       }
@@ -552,6 +565,8 @@
     if (!result.ok) {
       setHeroState(hero, '');
       $('maxBidOut').textContent = '–';
+      $('maxBidAud').textContent = '';
+      $('yourBidAud').textContent = '';
       $('bidProfitHero').textContent = 'Enter a sold price';
       $('bidVerdictLine').textContent = 'Profit shows here';
       ['beBidOut', 'compUsedOut', 'netOut', 'profitMaxOut', 'safeStartOut', 'bidMultipleOut'].forEach(function (id) {
@@ -568,33 +583,39 @@
       var v = result.bid.verdict;
       setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
       $('maxBidOut').textContent = result.dontBuy ? "Don't buy" : moneyUsd(result.maxBid);
+      $('maxBidAud').textContent = result.dontBuy ? '' : '≈ ' + moneyAud(M.usdToAud(M.round2(result.maxBid), currentFx()));
       if (v === 'PROFIT') {
-        $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsd(result.maxBid);
+        $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsdAud(result.maxBid);
       } else if (v === 'THIN') {
-        $('bidVerdictLine').textContent = 'Thin profit at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Max for the target profit is ' + moneyUsd(result.maxBid);
+        $('bidVerdictLine').textContent = 'Thin profit at ' + moneyUsdAud(result.bid.bidUsd) + '. Max for the target profit is ' + moneyUsdAud(result.maxBid);
       } else {
-        $('bidVerdictLine').textContent = 'Loss at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Stay at or under ' + moneyUsd(result.breakEvenBid);
+        $('bidVerdictLine').textContent = 'Loss at ' + moneyUsdAud(result.bid.bidUsd) + '. Stay at or under ' + moneyUsdAud(result.breakEvenBid);
       }
     } else if (result.dontBuy) {
       setHeroState(hero, 'dont');
       $('maxBidOut').textContent = "Don't buy";
+      $('maxBidAud').textContent = '';
       $('bidVerdictLine').textContent = "Don't buy: the sale would not cover the costs";
     } else if (result.liquidity === 'DEAD') {
       setHeroState(hero, 'thin');
       $('maxBidOut').textContent = moneyUsd(result.maxBid);
-      $('bidVerdictLine').textContent = 'Hard to resell: only buy very cheap. Bid up to ' + moneyUsd(result.maxBid);
+      $('maxBidAud').textContent = '≈ ' + moneyAud(M.usdToAud(M.round2(result.maxBid), currentFx()));
+      $('bidVerdictLine').textContent = 'Hard to resell: only buy very cheap. Bid up to ' + moneyUsdAud(result.maxBid);
     } else {
       setHeroState(hero, '');
       $('maxBidOut').textContent = moneyUsd(result.maxBid);
-      $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsd(result.maxBid);
+      $('maxBidAud').textContent = '≈ ' + moneyAud(M.usdToAud(M.round2(result.maxBid), currentFx()));
+      $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsdAud(result.maxBid);
     }
 
-    $('beBidOut').textContent = moneyUsd(result.breakEvenBid);
+    $('beBidOut').textContent = moneyUsdAud(result.breakEvenBid);
+    var typedBid = parseFloat($('yourBid').value);
+    $('yourBidAud').textContent = typedBid > 0 ? moneyUsdAud(typedBid) : '';
     $('compUsedOut').textContent = moneyAud(result.compUsed);
     $('netOut').textContent = moneyAud(result.net);
     $('profitMaxOut').textContent = result.dontBuy ? '–' : moneyAud(result.profitAtMax);
     $('bidProfitHero').textContent = result.dontBuy ? 'Costs eat the sale' : 'Profit ' + moneyAud(result.profitAtMax);
-    $('safeStartOut').textContent = result.whatnotSafeStart != null ? 'A$' + result.whatnotSafeStart : '–';
+    $('safeStartOut').textContent = result.whatnotSafeStart != null ? moneyAudUsd(result.whatnotSafeStart) : '–';
     $('bidMultipleOut').textContent = result.targetProfitPct + '% · ' + moneyAud(result.targetProfit);
     renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
 
@@ -654,6 +675,7 @@
     if (!result.ok) {
       setHeroState(hero, '');
       $('maxCashOut').textContent = '–';
+      $('maxCashUsd').textContent = '';
       $('showProfitHero').textContent = 'Enter a sold price';
       $('showVerdictLine').textContent = 'Profit shows here';
       $('showBeOut').textContent = '–';
@@ -672,28 +694,32 @@
       var v = result.ask.verdict;
       setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
       $('maxCashOut').textContent = result.dontBuy ? "Don't buy" : moneyAud(result.maxCashOffer);
+      $('maxCashUsd').textContent = result.dontBuy ? '' : '≈ US$' + M.round2(M.audToUsd(result.maxCashOffer, currentFx())).toFixed(2);
       if (v === 'PROFIT') {
-        $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAud(result.maxCashOffer);
+        $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAudUsd(result.maxCashOffer);
       } else if (v === 'THIN') {
-        $('showVerdictLine').textContent = 'Thin profit at ' + moneyAud(result.ask.askAud) + '. Max for the target profit is ' + moneyAud(result.maxCashOffer);
+        $('showVerdictLine').textContent = 'Thin profit at ' + moneyAudUsd(result.ask.askAud) + '. Max for the target profit is ' + moneyAudUsd(result.maxCashOffer);
       } else {
-        $('showVerdictLine').textContent = 'Loss at ' + moneyAud(result.ask.askAud) + '. Stay at or under ' + moneyAud(result.breakEvenCash);
+        $('showVerdictLine').textContent = 'Loss at ' + moneyAudUsd(result.ask.askAud) + '. Stay at or under ' + moneyAudUsd(result.breakEvenCash);
       }
     } else if (result.dontBuy) {
       setHeroState(hero, 'dont');
       $('maxCashOut').textContent = "Don't buy";
+      $('maxCashUsd').textContent = '';
       $('showVerdictLine').textContent = "Don't buy: the sale would not cover the fees";
     } else if (result.liquidity === 'DEAD') {
       setHeroState(hero, 'thin');
       $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
-      $('showVerdictLine').textContent = 'Hard to resell: only buy very cheap. Offer up to ' + moneyAud(result.maxCashOffer);
+      $('maxCashUsd').textContent = '≈ US$' + M.round2(M.audToUsd(result.maxCashOffer, currentFx())).toFixed(2);
+      $('showVerdictLine').textContent = 'Hard to resell: only buy very cheap. Offer up to ' + moneyAudUsd(result.maxCashOffer);
     } else {
       setHeroState(hero, '');
       $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
-      $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAud(result.maxCashOffer);
+      $('maxCashUsd').textContent = '≈ US$' + M.round2(M.audToUsd(result.maxCashOffer, currentFx())).toFixed(2);
+      $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAudUsd(result.maxCashOffer);
     }
 
-    $('showBeOut').textContent = moneyAud(result.breakEvenCash);
+    $('showBeOut').textContent = moneyAudUsd(result.breakEvenCash);
     $('showCompUsed').textContent = moneyAud(result.compUsed);
     $('showNetOut').textContent = moneyAud(result.net);
     $('showProfitHero').textContent = result.dontBuy ? 'Fees eat the sale' : 'Profit ' + moneyAud(result.targetProfit);
@@ -740,14 +766,18 @@
     list.innerHTML = history.map(function (item, idx) {
       var r = item.results || {};
       var verdict = r.verdict ? ' · ' + verdictWord(r.verdict) : '';
+      var fx = (item.inputs && item.inputs.fx) || currentFx();
+      var maxText = r.maxBid > 0 ? ('US$' + M.round2(r.maxBid).toFixed(2) + ' (≈ ' + moneyAud(M.usdToAud(M.round2(r.maxBid), fx)) + ')') : (r.maxBidText || '–');
+      var bidNum = item.inputs && parseFloat(item.inputs.yourBid);
+      var bidLine = bidNum > 0 ? ('US$' + M.round2(bidNum).toFixed(2) + ' (≈ ' + moneyAud(M.usdToAud(M.round2(bidNum), fx)) + ')') : (r.bidText || '–');
       return '<article class="history-item">' +
         '<header><div><h3>' + escapeHtml(item.cardName || 'Untitled card') + '</h3>' +
         '<div class="when">' + escapeHtml(item.when) + '</div>' +
         '<span class="who">' + escapeHtml(item.who) + '</span></div>' +
         '<button type="button" class="btn danger" data-del="' + idx + '">Delete</button></header>' +
-        '<div class="stat"><span>Max bid</span><span class="v">' + escapeHtml(r.maxBidText || '–') + '</span></div>' +
+        '<div class="stat"><span>Max bid</span><span class="v">' + escapeHtml(maxText) + '</span></div>' +
         '<div class="stat"><span>Sold price used</span><span class="v">' + escapeHtml(r.compUsedText || '–') + '</span></div>' +
-        '<div class="stat"><span>Your bid</span><span class="v">' + escapeHtml(r.bidText || '–') + verdict + '</span></div>' +
+        '<div class="stat"><span>Your bid</span><span class="v">' + escapeHtml(bidLine) + verdict + '</span></div>' +
         '</article>';
     }).join('');
     list.querySelectorAll('[data-del]').forEach(function (btn) {
@@ -823,7 +853,7 @@
       },
       results: {
         maxBid: lastBidResult.dontBuy ? 0 : M.round2(lastBidResult.maxBid),
-        maxBidText: lastBidResult.dontBuy ? "Don't buy" : moneyUsd(lastBidResult.maxBid),
+        maxBidText: lastBidResult.dontBuy ? "Don't buy" : moneyUsdAud(lastBidResult.maxBid),
         breakEvenBid: M.round2(lastBidResult.breakEvenBid),
         compUsed: M.round2(lastBidResult.compUsed),
         compUsedText: moneyAud(lastBidResult.compUsed),
@@ -833,7 +863,7 @@
         profit: lastBidResult.bid ? M.round2(lastBidResult.bid.profit) : '',
         roi: lastBidResult.bid ? lastBidResult.bid.roi : '',
         verdict: lastBidResult.bid ? lastBidResult.bid.verdict : '',
-        bidText: lastBidResult.bid ? ('US$' + M.round2(lastBidResult.bid.bidUsd).toFixed(2)) : '–'
+        bidText: lastBidResult.bid ? moneyUsdAud(lastBidResult.bid.bidUsd) : '–'
       }
     };
     history.unshift(item);

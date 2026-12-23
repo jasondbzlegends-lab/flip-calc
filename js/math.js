@@ -42,6 +42,15 @@
     return Math.round((x + Number.EPSILON) * 100) / 100;
   }
 
+  function usdToAud(usd, fx) {
+    return usd * fx;
+  }
+
+  function audToUsd(aud, fx) {
+    if (!(fx > 0)) return 0;
+    return aud / fx;
+  }
+
   function ceilDollar(x) {
     return Math.ceil(x - 1e-10);
   }
@@ -343,6 +352,8 @@
     cloneDefaults: cloneDefaults,
     median: median,
     round2: round2,
+    usdToAud: usdToAud,
+    audToUsd: audToUsd,
     ceilDollar: ceilDollar,
     compUsedFrom: compUsedFrom,
     netFromSale: netFromSale,

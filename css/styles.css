@@ -278,6 +278,13 @@ label.field {
   text-transform: uppercase;
 }
 .hero.dont .kicker { color: var(--red); }
+.hero-aud {
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
 .hero-sub {
   color: #c9d4e4;
   font-size: 16px;
