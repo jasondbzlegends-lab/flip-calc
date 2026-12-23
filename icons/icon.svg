@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Flip Calculator">
+  <rect width="512" height="512" rx="112" fill="#0c1018"/>
+  <rect x="144" y="92" width="224" height="308" rx="24" fill="#d7e2ee"/>
+  <rect x="174" y="132" width="164" height="164" rx="12" fill="#2fbf86"/>
+  <circle cx="256" cy="184" r="28" fill="#eef6f1"/>
+  <path d="M214 268c8-36 76-36 84 0v12H214z" fill="#e4f0ea"/>
+  <rect x="186" y="318" width="140" height="28" rx="6" fill="#18202c"/>
+  <circle cx="358" cy="378" r="66" fill="#3ee08f"/>
+</svg>
