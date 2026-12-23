@@ -115,11 +115,50 @@ body.is-offline .offline-banner { display: block; }
 
 label.field {
   display: block;
-  margin: 14px 0 6px;
-  color: var(--text);
-  font-size: 16px;
+  margin: 16px 0 6px;
+  color: #d5deea;
+  font-size: 14px;
   font-weight: 700;
 }
+.text-input { font-size: 18px; font-weight: 650; }
+.text-btn {
+  display: block;
+  margin-top: 8px;
+  padding: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #d5deea;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+.fold {
+  margin-top: 16px;
+  border-top: 1px solid #2a3344;
+  padding-top: 4px;
+}
+.fold summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after {
+  content: "+";
+  margin-left: auto;
+  color: #d5deea;
+}
+.fold[open] summary::after { content: "–"; }
+.quiet { margin-top: 4px; }
+.quiet .stat { font-size: 14px; padding: 8px 0; }
+.quiet .stat span:first-child,
+.quiet .stat .v { color: #b7c3d4; font-weight: 650; }
+.share-btn { margin: 0 0 8px; }
 .hint {
   color: var(--muted);
   font-size: 14px;
@@ -144,8 +183,8 @@ label.field {
   min-height: var(--tap);
   padding: 8px 10px;
   border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--bg-card);
+  border: 1px solid #3a465c;
+  background: #121821;
   color: var(--text);
   font-size: 16px;
   font-weight: 800;
@@ -191,8 +230,8 @@ label.field {
   margin-top: 14px;
   padding: 10px 12px;
   border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--bg-card);
+  border: 1px solid #3a465c;
+  background: #121821;
   text-align: left;
 }
 .toggle span { font-weight: 800; font-size: 16px; }
@@ -220,15 +259,11 @@ label.field {
 .toggle[aria-pressed="true"] .switch::after { transform: translateX(24px); }
 
 .hero {
-  position: sticky;
-  top: 0;
-  z-index: 8;
-  margin: 0 0 8px;
-  padding: 14px 14px 12px;
+  margin: 0 0 10px;
+  padding: 16px 16px 14px;
   border-radius: 18px;
   background: #0d2418;
-  border: 2px solid #2fbf78;
-  box-shadow: 0 12px 0 8px var(--bg);
+  border: 0;
 }
 .hero.dont {
   background: #2a1216;
@@ -243,6 +278,12 @@ label.field {
   text-transform: uppercase;
 }
 .hero.dont .kicker { color: var(--red); }
+.hero-sub {
+  color: #c9d4e4;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 2px;
+}
 .hero .big {
   margin: 2px 0 4px;
   font-size: 48px;
@@ -440,6 +481,32 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
 }
 .nav button.on { color: #042214; background: var(--mint); }
 
+.top-field { margin-top: 0; }
+.share-btn { margin-top: 14px; }
+.share-banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1c3d68;
+  border: 2px solid #9cc0ff;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #146b42;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+}
 .hidden { display: none !important; }
 .note { color: var(--muted); font-size: 14px; line-height: 1.45; margin-top: 14px; font-weight: 600; }
 

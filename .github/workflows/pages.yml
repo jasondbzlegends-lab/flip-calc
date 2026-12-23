@@ -24,6 +24,8 @@ jobs:
           node-version: "22"
       - name: Run math tests
         run: node tests/math.test.js
+      - name: Run share tests
+        run: node tests/share.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

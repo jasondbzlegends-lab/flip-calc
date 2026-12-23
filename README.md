@@ -25,6 +25,7 @@ After the first load, the app keeps working offline (handy at card shows). It us
 
 ```bash
 node tests/math.test.js
+node tests/share.test.js
 ```
 
 ## GitHub Pages

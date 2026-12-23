@@ -26,35 +26,41 @@
   </header>
 
   <div class="tip hidden" id="firstTip">
-    <p><strong>Quick start.</strong> Type the CardLadder sold price. The big number updates as you type. After the first visit this works with no signal.</p>
+    <p>Type the sold price. The big number updates as you type.</p>
     <button type="button" class="tip-ok" id="tipOk">Got it</button>
   </div>
   <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
+  <div class="share-banner hidden" id="shareBanner">Shared calc - edit anything</div>
+  <div class="toast hidden" id="toast">Link copied</div>
 
   <!-- MAX BID -->
   <section class="panel active" id="panel-bid" data-panel="bid">
     <div class="hero" id="bidHero">
       <div class="kicker">Max bid</div>
       <div class="big" id="maxBidOut">–</div>
-      <div class="verdict-line" id="bidVerdictLine">Enter a CardLadder sold price</div>
+      <div class="hero-sub" id="bidProfitHero">Enter a sold price</div>
+      <div class="verdict-line" id="bidVerdictLine">Profit shows here</div>
     </div>
+    <button type="button" class="btn share-btn hidden" id="shareBid">Share</button>
 
-    <label class="field" for="comp1">CardLadder sold price (AUD)</label>
+    <label class="field" for="bidCardName">Card name</label>
+    <input id="bidCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+
+    <label class="field" for="comp1">Sold price (AUD)</label>
     <input id="comp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
-    <div class="row-2">
+    <button type="button" class="text-btn" id="moreCompsBtn">Add another sold price</button>
+    <div class="row-2 hidden" id="moreComps">
       <div>
-        <label class="field" for="comp2">2nd price, optional</label>
+        <label class="field" for="comp2">2nd price</label>
         <input id="comp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       </div>
       <div>
-        <label class="field" for="comp3">3rd price, optional</label>
+        <label class="field" for="comp3">3rd price</label>
         <input id="comp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       </div>
     </div>
-    <p class="hint">If you enter more than one sold price, the middle one is used.</p>
 
-    <label class="field" for="sold30">How many sold in the last 30 days? (from CardLadder)</label>
-    <input id="sold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <label class="field">Sold in the last 30 days</label>
     <div class="seg liq-chips" id="sold30Chips">
       <button type="button" data-sold="0">0</button>
       <button type="button" data-sold="1">1-2</button>
@@ -66,125 +72,140 @@
     </div>
     <p class="warn hidden" id="bidDeadWarn">Hard to resell: only buy very cheap</p>
 
+    <label class="field">Sell on</label>
+    <div class="seg" id="bidPlat"></div>
+
     <button type="button" class="toggle" id="flawed" aria-pressed="false">
       <div>
-        <span>Damaged or flawed card</span>
+        <span>Damaged card</span>
         <small id="flawHint">Takes 25% off the sold price</small>
       </div>
       <span class="switch" aria-hidden="true"></span>
     </button>
 
-    <label class="field">Where will you sell it?</label>
-    <div class="seg" id="bidPlat"></div>
-
-    <div class="row-2">
-      <div>
-        <label class="field" for="cardsInOrder">Cards in this order</label>
-        <input id="cardsInOrder" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+    <details class="fold" id="bidMore" data-fold="bidMore">
+      <summary>More options</summary>
+      <label class="field" for="sold30">Exact sales in the last 30 days</label>
+      <input id="sold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+      <div class="row-2">
+        <div>
+          <label class="field" for="cardsInOrder">Cards in this order</label>
+          <input id="cardsInOrder" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+        </div>
+        <div>
+          <label class="field" for="parcelCards">Cards in the parcel</label>
+          <input id="parcelCards" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+        </div>
       </div>
-      <div>
-        <label class="field" for="parcelCards">Cards in the AU parcel</label>
-        <input id="parcelCards" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+      <label class="field" for="parcelAud">Parcel cost to Australia (AUD)</label>
+      <input id="parcelAud" type="number" inputmode="decimal" placeholder="0" value="0" autocomplete="off">
+      <label class="field" for="yourBid">Your bid (USD)</label>
+      <input id="yourBid" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+    </details>
+
+    <details class="fold" id="bidDetails" data-fold="bidDetails">
+      <summary>Details</summary>
+      <div class="quiet">
+        <div class="stat"><span>Break-even bid</span><span class="v" id="beBidOut">–</span></div>
+        <div class="stat"><span>Sold price used</span><span class="v" id="compUsedOut">–</span></div>
+        <div class="stat"><span>After selling fees</span><span class="v" id="netOut">–</span></div>
+        <div class="stat"><span>Profit at max bid</span><span class="v" id="profitMaxOut">–</span></div>
+        <div class="stat"><span>Safe Whatnot start</span><span class="v" id="safeStartOut">–</span></div>
+        <div class="stat"><span>Target profit</span><span class="v" id="bidMultipleOut">–</span></div>
       </div>
-    </div>
-    <p class="hint">Card Hobby shipping is split across the cards in this order.</p>
-    <label class="field" for="parcelAud">China to Australia parcel cost (AUD)</label>
-    <input id="parcelAud" type="number" inputmode="decimal" placeholder="0" value="0" autocomplete="off">
-    <p class="hint">This parcel cost is split across the cards in the Australian parcel.</p>
-
-    <label class="field" for="yourBid">Your bid in US dollars, optional</label>
-    <input id="yourBid" type="number" inputmode="decimal" placeholder="e.g. 20" autocomplete="off">
-
-    <div class="card">
-      <div class="stat"><span>Highest bid with no profit</span><span class="v" id="beBidOut">–</span></div>
-      <div class="stat"><span>Sold price used</span><span class="v" id="compUsedOut">–</span></div>
-      <div class="stat"><span>Money left after selling fees</span><span class="v" id="netOut">–</span></div>
-      <div class="stat"><span>Profit if you win at the max bid</span><span class="v" id="profitMaxOut">–</span></div>
-      <div class="stat"><span>Whatnot price that covers your cost</span><span class="v" id="safeStartOut">–</span></div>
-      <div class="stat"><span>Target profit</span><span class="v" id="bidMultipleOut">–</span></div>
-    </div>
-
-    <div class="card hidden" id="bidResultCard">
-      <div class="stat"><span>Total cost to get the card</span><span class="v" id="landedOut">–</span></div>
-      <div class="stat"><span>Profit at your bid</span><span class="v" id="bidProfitOut">–</span></div>
-      <div class="stat"><span>Return</span><span class="v" id="bidRoiOut">–</span></div>
-      <div class="stat"><span>Result</span><span class="v" id="bidVerdictOut">–</span></div>
-    </div>
+      <div class="quiet hidden" id="bidResultCard">
+        <div class="stat"><span>Total cost</span><span class="v" id="landedOut">–</span></div>
+        <div class="stat"><span>Profit at your bid</span><span class="v" id="bidProfitOut">–</span></div>
+        <div class="stat"><span>Return</span><span class="v" id="bidRoiOut">–</span></div>
+        <div class="stat"><span>Result</span><span class="v" id="bidVerdictOut">–</span></div>
+      </div>
+    </details>
 
     <div class="save-box">
-      <label class="field" for="cardName">Card name, for history</label>
-      <input id="cardName" type="text" placeholder="e.g. 2018 Prizm Luka Silver" autocomplete="off">
       <label class="field">Who is checking?</label>
       <div class="seg" id="whoSeg">
         <button type="button" data-who="Jason" class="on">Jason</button>
         <button type="button" data-who="H">H</button>
       </div>
-      <button type="button" class="btn" id="saveCheck">Save this check</button>
+      <button type="button" class="btn secondary" id="saveCheck">Save this check</button>
     </div>
   </section>
 
   <!-- SELL PRICE -->
   <section class="panel" id="panel-sell" data-panel="sell">
     <div class="hero" id="sellHero">
-      <div class="kicker">Whatnot list price</div>
+      <div class="kicker">List price</div>
       <div class="big" id="sellHeroOut">–</div>
-      <div class="verdict-line" id="sellVerdictLine">Enter what you paid</div>
+      <div class="hero-sub" id="sellVerdictLine">Enter what you paid</div>
     </div>
+    <button type="button" class="btn share-btn hidden" id="shareSell">Share</button>
 
-    <label class="field" for="paidAud">What you paid in total (AUD)</label>
+    <label class="field" for="sellCardName">Card name</label>
+    <input id="sellCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+    <label class="field" for="paidAud">What you paid (AUD)</label>
     <input id="paidAud" type="number" inputmode="decimal" placeholder="e.g. 36" autocomplete="off">
-    <div class="row-2">
-      <div>
-        <label class="field" for="targetProfit">Profit you want (AUD)</label>
-        <input id="targetProfit" type="number" inputmode="decimal" value="10" autocomplete="off">
+
+    <details class="fold" id="sellMore" data-fold="sellMore">
+      <summary>More options</summary>
+      <div class="row-2">
+        <div>
+          <label class="field" for="targetProfit">Profit you want (AUD)</label>
+          <input id="targetProfit" type="number" inputmode="decimal" value="10" autocomplete="off">
+        </div>
+        <div>
+          <label class="field" for="targetRoi">Return you want (%)</label>
+          <input id="targetRoi" type="number" inputmode="decimal" value="20" autocomplete="off">
+        </div>
       </div>
-      <div>
-        <label class="field" for="targetRoi">Return you want (%)</label>
-        <input id="targetRoi" type="number" inputmode="decimal" value="20" autocomplete="off">
+    </details>
+
+    <details class="fold" id="sellDetails" data-fold="sellDetails">
+      <summary>Details</summary>
+      <div class="quiet table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sell on</th>
+              <th>No profit</th>
+              <th>Your profit</th>
+              <th>Your return</th>
+            </tr>
+          </thead>
+          <tbody id="sellBody">
+            <tr><td colspan="4">Enter what you paid.</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-    <p class="hint">Prices are rounded up to whole dollars.</p>
-    <div class="card table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Sell on</th>
-            <th>No profit</th>
-            <th>Your profit</th>
-            <th>Your return</th>
-          </tr>
-        </thead>
-        <tbody id="sellBody">
-          <tr><td colspan="4">Enter what you paid.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    </details>
   </section>
 
   <!-- SHOW -->
   <section class="panel" id="panel-show" data-panel="show">
     <div class="hero" id="showHero">
-      <div class="kicker">Max cash offer</div>
+      <div class="kicker">Cash offer</div>
       <div class="big" id="maxCashOut">–</div>
-      <div class="verdict-line" id="showVerdictLine">Enter a CardLadder sold price</div>
+      <div class="hero-sub" id="showProfitHero">Enter a sold price</div>
+      <div class="verdict-line" id="showVerdictLine">Profit shows here</div>
     </div>
-    <p class="hint">Buying in person with cash. No Card Hobby shipping or fees.</p>
+    <button type="button" class="btn share-btn hidden" id="shareShow">Share</button>
 
-    <label class="field" for="showComp1">CardLadder sold price (AUD)</label>
+    <label class="field" for="showCardName">Card name</label>
+    <input id="showCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+    <label class="field" for="showComp1">Sold price (AUD)</label>
     <input id="showComp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
-    <div class="row-2">
+    <button type="button" class="text-btn" id="showMoreCompsBtn">Add another sold price</button>
+    <div class="row-2 hidden" id="showMoreComps">
       <div>
-        <label class="field" for="showComp2">2nd price, optional</label>
+        <label class="field" for="showComp2">2nd price</label>
         <input id="showComp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       </div>
       <div>
-        <label class="field" for="showComp3">3rd price, optional</label>
+        <label class="field" for="showComp3">3rd price</label>
         <input id="showComp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       </div>
     </div>
 
-    <label class="field" for="showSold30">How many sold in the last 30 days? (from CardLadder)</label>
-    <input id="showSold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <label class="field">Sold in the last 30 days</label>
     <div class="seg liq-chips" id="showSold30Chips">
       <button type="button" data-sold="0">0</button>
       <button type="button" data-sold="1">1-2</button>
@@ -196,34 +217,40 @@
     </div>
     <p class="warn hidden" id="showDeadWarn">Hard to resell: only buy very cheap</p>
 
+    <label class="field">Sell on</label>
+    <div class="seg" id="showPlat"></div>
+
     <button type="button" class="toggle" id="showFlawed" aria-pressed="false">
       <div>
-        <span>Damaged or flawed card</span>
-        <small>Same discount as Max Bid</small>
+        <span>Damaged card</span>
+        <small>Takes 25% off the sold price</small>
       </div>
       <span class="switch" aria-hidden="true"></span>
     </button>
 
-    <label class="field">Where will you sell it?</label>
-    <div class="seg" id="showPlat"></div>
+    <details class="fold" id="showMore" data-fold="showMore">
+      <summary>More options</summary>
+      <label class="field" for="showSold30">Exact sales in the last 30 days</label>
+      <input id="showSold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+      <label class="field" for="askAud">They're asking (AUD)</label>
+      <input id="askAud" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+      <div class="quiet hidden" id="askCard">
+        <div class="stat"><span>Profit if you pay that</span><span class="v" id="askProfitOut">–</span></div>
+        <div class="stat"><span>Return</span><span class="v" id="askRoiOut">–</span></div>
+        <div class="stat"><span>Result</span><span class="v" id="askVerdictOut">–</span></div>
+      </div>
+    </details>
 
-    <div class="card">
-      <div class="stat"><span>Highest cash price with no profit</span><span class="v" id="showBeOut">–</span></div>
-      <div class="stat"><span>Sold price used</span><span class="v" id="showCompUsed">–</span></div>
-      <div class="stat"><span>Money left after selling fees</span><span class="v" id="showNetOut">–</span></div>
-      <div class="stat"><span>Target profit</span><span class="v" id="showMultipleOut">–</span></div>
-    </div>
-
-    <label class="field">Quick offers</label>
-    <div class="card" id="offerRows"><p class="hint">Enter a CardLadder sold price.</p></div>
-
-    <label class="field" for="askAud">They’re asking (AUD)</label>
-    <input id="askAud" type="number" inputmode="decimal" placeholder="e.g. 30" autocomplete="off">
-    <div class="card hidden" id="askCard">
-      <div class="stat"><span>Profit if you pay that</span><span class="v" id="askProfitOut">–</span></div>
-      <div class="stat"><span>Return</span><span class="v" id="askRoiOut">–</span></div>
-      <div class="stat"><span>Result</span><span class="v" id="askVerdictOut">–</span></div>
-    </div>
+    <details class="fold" id="showDetails" data-fold="showDetails">
+      <summary>Details</summary>
+      <div class="quiet">
+        <div class="stat"><span>Break-even cash</span><span class="v" id="showBeOut">–</span></div>
+        <div class="stat"><span>Sold price used</span><span class="v" id="showCompUsed">–</span></div>
+        <div class="stat"><span>After selling fees</span><span class="v" id="showNetOut">–</span></div>
+        <div class="stat"><span>Target profit</span><span class="v" id="showMultipleOut">–</span></div>
+      </div>
+      <div class="quiet" id="offerRows"><p class="hint">Enter a sold price.</p></div>
+    </details>
   </section>
 
   <!-- HISTORY -->
@@ -285,6 +312,7 @@
   </nav>
 
   <script src="js/math.js"></script>
+  <script src="js/share.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

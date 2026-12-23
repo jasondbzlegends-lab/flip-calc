@@ -93,7 +93,7 @@
       parcelCards: $('parcelCards').value,
       parcelAud: $('parcelAud').value,
       yourBid: $('yourBid').value,
-      cardName: $('cardName').value,
+      cardName: $('bidCardName').value,
       paidAud: $('paidAud').value,
       targetProfit: $('targetProfit').value,
       targetRoi: $('targetRoi').value,
@@ -253,7 +253,7 @@
     if (form.parcelCards) $('parcelCards').value = form.parcelCards;
     if (form.parcelAud != null) $('parcelAud').value = form.parcelAud;
     if (form.yourBid != null) $('yourBid').value = form.yourBid;
-    if (form.cardName != null) $('cardName').value = form.cardName;
+    if (form.cardName != null) setCardName(form.cardName);
     if (form.paidAud != null) $('paidAud').value = form.paidAud;
     if (form.targetProfit != null) $('targetProfit').value = form.targetProfit;
     if (form.targetRoi != null) $('targetRoi').value = form.targetRoi;
@@ -263,6 +263,14 @@
     if (form.askAud != null) $('askAud').value = form.askAud;
     if (form.sold30 != null) $('sold30').value = form.sold30;
     if (form.showSold30 != null) $('showSold30').value = form.showSold30;
+    if (form.comp2 || form.comp3) {
+      $('moreComps').classList.remove('hidden');
+      $('moreCompsBtn').classList.add('hidden');
+    }
+    if (form.showComp2 || form.showComp3) {
+      $('showMoreComps').classList.remove('hidden');
+      $('showMoreCompsBtn').classList.add('hidden');
+    }
     setToggle($('flawed'), flawed);
     setToggle($('showFlawed'), showFlawed);
     document.querySelectorAll('#whoSeg button').forEach(function (b) {
@@ -272,6 +280,225 @@
 
   function setToggle(btn, on) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  var sharedNote = null;
+
+  function cardNameValue() {
+    return ($('bidCardName').value || '').trim();
+  }
+
+  function setCardName(value) {
+    $('bidCardName').value = value;
+    $('showCardName').value = value;
+    $('sellCardName').value = value;
+  }
+
+  function platformName(id) {
+    var p = settings.platforms[id] || settings.platforms.whatnot;
+    return p.name.replace(' (cash)', '').replace(' G&S', ' G&S');
+  }
+
+  function showToast(text) {
+    var toast = $('toast');
+    toast.textContent = text;
+    toast.classList.remove('hidden');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(function () { toast.classList.add('hidden'); }, 1800);
+  }
+
+  function currentShareState(tab) {
+    var S = window.FlipShare;
+    if (tab === 'sell') {
+      var sell = M.calcSellPrice({
+        paidAud: $('paidAud').value,
+        targetProfit: $('targetProfit').value,
+        targetRoiPct: $('targetRoi').value,
+        settings: mathSettings()
+      });
+      if (!sell.ok) return null;
+      return {
+        tab: 'sell',
+        cardName: cardNameValue(),
+        paidAud: $('paidAud').value,
+        targetProfit: $('targetProfit').value,
+        targetRoi: $('targetRoi').value,
+        result: sell.rows[0] && sell.rows[0].forProfit
+      };
+    }
+    if (tab === 'show') {
+      var show = M.calcShow({
+        comps: compsFrom('showComp1', 'showComp2', 'showComp3'),
+        flawed: showFlawed,
+        platformId: showPlatform,
+        askAud: $('askAud').value,
+        soldLast30: $('showSold30').value,
+        settings: mathSettings()
+      });
+      if (!show.ok) return null;
+      return {
+        tab: 'show',
+        cardName: cardNameValue(),
+        c1: $('showComp1').value,
+        c2: $('showComp2').value,
+        c3: $('showComp3').value,
+        flawed: showFlawed,
+        platform: showPlatform,
+        sold30: $('showSold30').value,
+        ask: $('askAud').value,
+        result: M.round2(show.maxCashOffer),
+        band: show.liquidity,
+        compUsed: show.compUsed,
+        profit: show.targetProfit
+      };
+    }
+    var bid = lastBidResult;
+    if (!bid || !bid.ok) return null;
+    return {
+      tab: 'bid',
+      cardName: cardNameValue(),
+      c1: $('comp1').value,
+      c2: $('comp2').value,
+      c3: $('comp3').value,
+      flawed: flawed,
+      platform: bidPlatform,
+      sold30: $('sold30').value,
+      bid: $('yourBid').value,
+      cards: $('cardsInOrder').value,
+      parcel: $('parcelAud').value,
+      parcelCards: $('parcelCards').value,
+      result: M.round2(bid.maxBid),
+      band: bid.liquidity,
+      compUsed: bid.compUsed,
+      profit: bid.profitAtMax
+    };
+  }
+
+  function shareMessage(state) {
+    var S = window.FlipShare;
+    var parts = [];
+    if (state.cardName) parts.push(state.cardName);
+    if (state.tab === 'sell') {
+      parts.push('paid A$' + state.paidAud);
+      parts.push('list at A$' + state.result + ' on Whatnot');
+    } else {
+      parts.push('comp A$' + M.round2(state.compUsed));
+      if (state.tab === 'show') {
+        parts.push('offer up to A$' + M.round2(state.result).toFixed(2) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
+      } else if (state.result > 0) {
+        parts.push('bid up to US$' + M.round2(state.result).toFixed(2) + ' on ' + platformName(state.platform) + ' (A$' + M.round2(state.profit).toFixed(2) + ' profit)');
+      } else {
+        parts.push("don't buy on " + platformName(state.platform));
+      }
+      var seller = S.sellerLabel(state.band);
+      if (seller) parts.push(seller);
+    }
+    return parts.join(' - ');
+  }
+
+  function shareUrl(state) {
+    var hash = window.FlipShare.encodeState(state);
+    return location.origin + location.pathname + '#' + hash;
+  }
+
+  function shareTab(tab) {
+    var state = currentShareState(tab);
+    if (!state) return;
+    var text = shareMessage(state);
+    var url = shareUrl(state);
+    var payload = text + '\n' + url;
+    if (navigator.share) {
+      navigator.share({ title: 'Flip Calculator', text: text, url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        showToast('Link copied');
+      }).catch(function () {
+        showToast('Could not copy');
+      });
+      return;
+    }
+    showToast('Could not copy');
+  }
+
+  function updateShareButtons() {
+    $('shareBid').classList.toggle('hidden', !(lastBidResult && lastBidResult.ok));
+    var showOk = M.calcShow({
+      comps: compsFrom('showComp1', 'showComp2', 'showComp3'),
+      flawed: showFlawed,
+      platformId: showPlatform,
+      settings: mathSettings()
+    }).ok;
+    $('shareShow').classList.toggle('hidden', !showOk);
+    var sellOk = M.calcSellPrice({
+      paidAud: $('paidAud').value,
+      targetProfit: $('targetProfit').value,
+      targetRoiPct: $('targetRoi').value,
+      settings: mathSettings()
+    }).ok;
+    $('shareSell').classList.toggle('hidden', !sellOk);
+  }
+
+  function renderShareBanner() {
+    var banner = $('shareBanner');
+    if (!sharedNote) {
+      banner.classList.add('hidden');
+      return;
+    }
+    var current = currentShareState(sharedNote.tab);
+    var differs = current && sharedNote.result !== '' && Number(M.round2(current.result)) !== Number(sharedNote.result);
+    banner.textContent = differs
+      ? 'Shared calc - edit anything. Your result differs because of your settings.'
+      : 'Shared calc - edit anything';
+    banner.classList.remove('hidden');
+  }
+
+  function applySharedHash() {
+    var state = window.FlipShare.decodeState(location.hash);
+    if (!state) return;
+    sharedNote = { tab: state.tab, result: state.result };
+    if (state.cardName) setCardName(state.cardName);
+    if (state.tab === 'sell') {
+      $('paidAud').value = state.paidAud;
+      if (state.targetProfit !== '') $('targetProfit').value = state.targetProfit;
+      if (state.targetRoi !== '') $('targetRoi').value = state.targetRoi;
+    } else if (state.tab === 'show') {
+      $('showComp1').value = state.c1;
+      $('showComp2').value = state.c2;
+      $('showComp3').value = state.c3;
+      if (state.c2 || state.c3) {
+        $('showMoreComps').classList.remove('hidden');
+        $('showMoreCompsBtn').classList.add('hidden');
+      }
+      if (state.ask) $('showMore').open = true;
+      showFlawed = !!state.flawed;
+      showPlatform = state.platform;
+      $('showSold30').value = state.sold30;
+      $('askAud').value = state.ask;
+      setToggle($('showFlawed'), showFlawed);
+    } else {
+      $('comp1').value = state.c1;
+      $('comp2').value = state.c2;
+      $('comp3').value = state.c3;
+      if (state.c2 || state.c3) {
+        $('moreComps').classList.remove('hidden');
+        $('moreCompsBtn').classList.add('hidden');
+      }
+      if (state.bid || (state.cards && state.cards !== '1') || state.parcel) $('bidMore').open = true;
+      flawed = !!state.flawed;
+      bidPlatform = state.platform;
+      $('sold30').value = state.sold30;
+      $('yourBid').value = state.bid;
+      $('cardsInOrder').value = state.cards;
+      $('parcelAud').value = state.parcel;
+      $('parcelCards').value = state.parcelCards;
+      setToggle($('flawed'), flawed);
+    }
+    fillPlatformButtons();
+    setTab(state.tab);
+    persistForm();
+    recalcAll();
   }
 
   function chipValueFor(sold) {
@@ -325,12 +552,15 @@
     if (!result.ok) {
       setHeroState(hero, '');
       $('maxBidOut').textContent = '–';
-      $('bidVerdictLine').textContent = 'Enter a CardLadder sold price';
+      $('bidProfitHero').textContent = 'Enter a sold price';
+      $('bidVerdictLine').textContent = 'Profit shows here';
       ['beBidOut', 'compUsedOut', 'netOut', 'profitMaxOut', 'safeStartOut', 'bidMultipleOut'].forEach(function (id) {
         $(id).textContent = '–';
       });
       $('bidResultCard').classList.add('hidden');
       renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
+      updateShareButtons();
+      renderShareBanner();
       return;
     }
 
@@ -363,6 +593,7 @@
     $('compUsedOut').textContent = moneyAud(result.compUsed);
     $('netOut').textContent = moneyAud(result.net);
     $('profitMaxOut').textContent = result.dontBuy ? '–' : moneyAud(result.profitAtMax);
+    $('bidProfitHero').textContent = result.dontBuy ? 'Costs eat the sale' : 'Profit ' + moneyAud(result.profitAtMax);
     $('safeStartOut').textContent = result.whatnotSafeStart != null ? 'A$' + result.whatnotSafeStart : '–';
     $('bidMultipleOut').textContent = result.targetProfitPct + '% · ' + moneyAud(result.targetProfit);
     renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
@@ -377,6 +608,8 @@
     } else {
       $('bidResultCard').classList.add('hidden');
     }
+    updateShareButtons();
+    renderShareBanner();
   }
 
   function calcSell() {
@@ -392,6 +625,8 @@
       $('sellHeroOut').textContent = '–';
       $('sellVerdictLine').textContent = 'Enter what you paid';
       body.innerHTML = '<tr><td colspan="4">Enter what you paid.</td></tr>';
+      updateShareButtons();
+      renderShareBanner();
       return;
     }
     var wn = result.rows[0];
@@ -401,6 +636,8 @@
       return '<tr><td>' + row.platform.name + '</td><td>A$' + row.breakEven +
         '</td><td>A$' + row.forProfit + '</td><td>A$' + row.forRoi + '</td></tr>';
     }).join('');
+    updateShareButtons();
+    renderShareBanner();
   }
 
   function calcShow() {
@@ -417,7 +654,8 @@
     if (!result.ok) {
       setHeroState(hero, '');
       $('maxCashOut').textContent = '–';
-      $('showVerdictLine').textContent = 'Enter a CardLadder sold price';
+      $('showProfitHero').textContent = 'Enter a sold price';
+      $('showVerdictLine').textContent = 'Profit shows here';
       $('showBeOut').textContent = '–';
       $('showCompUsed').textContent = '–';
       $('showNetOut').textContent = '–';
@@ -425,6 +663,8 @@
       $('offerRows').innerHTML = '<p class="hint">Enter a CardLadder sold price.</p>';
       $('askCard').classList.add('hidden');
       renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
+      updateShareButtons();
+      renderShareBanner();
       return;
     }
 
@@ -456,6 +696,7 @@
     $('showBeOut').textContent = moneyAud(result.breakEvenCash);
     $('showCompUsed').textContent = moneyAud(result.compUsed);
     $('showNetOut').textContent = moneyAud(result.net);
+    $('showProfitHero').textContent = result.dontBuy ? 'Fees eat the sale' : 'Profit ' + moneyAud(result.targetProfit);
     $('showMultipleOut').textContent = result.targetProfitPct + '% · ' + moneyAud(result.targetProfit);
     renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
     $('offerRows').innerHTML = result.offers.map(function (row) {
@@ -474,6 +715,8 @@
     } else {
       $('askCard').classList.add('hidden');
     }
+    updateShareButtons();
+    renderShareBanner();
   }
 
   function recalcAll() {
@@ -481,6 +724,8 @@
     calcBid();
     calcSell();
     calcShow();
+    updateShareButtons();
+    renderShareBanner();
   }
 
   function renderHistory() {
@@ -562,7 +807,7 @@
       iso: now.toISOString(),
       when: now.toLocaleString('en-AU'),
       who: who,
-      cardName: $('cardName').value.trim() || 'Untitled card',
+      cardName: cardNameValue() || 'Untitled card',
       inputs: {
         comp1: $('comp1').value,
         comp2: $('comp2').value,
@@ -625,7 +870,7 @@
     $('comp3').value = '';
     $('yourBid').value = '';
     $('sold30').value = '';
-    $('cardName').value = '';
+    setCardName('');
     $('cardsInOrder').value = '1';
     $('parcelCards').value = '1';
     $('parcelAud').value = '0';
@@ -674,8 +919,33 @@
       b.addEventListener('click', function () { setTab(b.dataset.tab); });
     });
 
-    ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'cardName', 'sold30'].forEach(function (id) {
+    ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'sold30'].forEach(function (id) {
       $(id).addEventListener('input', calcBid);
+    });
+    ['bidCardName', 'showCardName', 'sellCardName'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        setCardName($(id).value);
+        persistForm();
+      });
+    });
+    $('shareBid').addEventListener('click', function () { shareTab('bid'); });
+    $('shareShow').addEventListener('click', function () { shareTab('show'); });
+    $('shareSell').addEventListener('click', function () { shareTab('sell'); });
+    window.addEventListener('hashchange', function () { applySharedHash(); });
+    $('moreCompsBtn').addEventListener('click', function () {
+      $('moreComps').classList.remove('hidden');
+      $('moreCompsBtn').classList.add('hidden');
+    });
+    $('showMoreCompsBtn').addEventListener('click', function () {
+      $('showMoreComps').classList.remove('hidden');
+      $('showMoreCompsBtn').classList.add('hidden');
+    });
+    document.querySelectorAll('details.fold').forEach(function (fold) {
+      var key = 'fc_fold_' + fold.dataset.fold;
+      fold.open = localStorage.getItem(key) === '1';
+      fold.addEventListener('toggle', function () {
+        localStorage.setItem(key, fold.open ? '1' : '0');
+      });
     });
     document.querySelectorAll('#sold30Chips button').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -804,6 +1074,7 @@
   if (!navigator.onLine) document.body.classList.add('is-offline');
   if (settings.fxSource === 'live') settings.fxSource = 'saved';
   persistSettings();
+  applySharedHash();
   recalcAll();
   renderHistory();
   fetchFx();
