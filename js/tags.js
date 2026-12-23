@@ -73,7 +73,7 @@
       '<div class="tag-player">' + escapeHtml(String(row.Player || '').toUpperCase()) + '</div>' +
       '<div class="tag-set">' + escapeHtml(setLine) + '</div>' +
       '<div class="tag-set">' + escapeHtml(row.Card || '') + '</div>' +
-      '<div class="tag-ask">A$' + ask.toFixed(2) + '</div>' +
+      '<div class="tag-ask">A$' + Math.round(ask) + '</div>' +
       '<div class="tag-offers">Offers welcome</div>' +
       '<div class="tag-ref">Ref ' + escapeHtml(refFor(row, index)) + '</div>' +
       '</div>' +

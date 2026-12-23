@@ -45,7 +45,7 @@
       photos +
       '<p class="public-player">' + escapeHtml(card.player) + '</p>' +
       lines.map(function (line) { return '<p class="public-line">' + escapeHtml(line) + '</p>'; }).join('') +
-      (money(card.askAUD) ? '<div class="public-ask">' + money(card.askAUD) + '</div>' : '') +
+      (money(card.askAUD) ? '<div class="public-ask">A$' + Math.round(Number(card.askAUD)) + '</div>' : '') +
       '<p class="public-offers">Offers welcome</p>' +
       solds +
       '<section class="public-block"><h2>How to buy</h2><p>Pay by PayID or cash at the table, or message us</p></section>';

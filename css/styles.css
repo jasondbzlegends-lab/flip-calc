@@ -878,7 +878,18 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
 .price-ask { color: var(--price-ask); }
 .price-haggle { color: var(--amber); }
 .price-floor { color: var(--red); }
-.chip-under { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--liq-dead); color: #fff; font-size: 12px; font-weight: 800; }
+.chip-dead, .chip-market, .chip-loss {
+  display: inline-block;
+  margin: 6px 6px 0 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.chip-dead { background: #8a5a00; color: #fff; }
+.chip-market { background: transparent; color: var(--red); border: 1px solid var(--red); }
+.chip-loss { background: var(--bg-elev); color: var(--muted); border: 1px solid var(--line-soft); }
+.stock-plats .chip { flex: 1 1 calc(25% - 8px); font-size: 13px; }
 .deal-card a { color: var(--blue); font-weight: 800; }
 .hot-filters { margin: 10px 0; }
 .hot-filters .chip { flex: 1 1 calc(33% - 8px); font-size: 13px; }

@@ -9,6 +9,8 @@
   var TIME_STORE = 'fc_feed_updated';
   var $ = function (id) { return document.getElementById(id); };
   var stockSort = 'player';
+  var stockFilter = 'all';
+  var stockPlatform = 'cardshow';
   var stockRows = [];
   var dealRows = [];
 
@@ -47,6 +49,12 @@
   function aud(x) {
     var n = M.round2(x);
     return 'A$' + n.toFixed(2);
+  }
+
+  function platformGross(net) {
+    var platform = M.platformById(settings(), stockPlatform);
+    var gross = M.grossFromNet(net, platform);
+    return gross == null ? null : M.round2(gross);
   }
 
   function usdAud(usd) {
@@ -121,6 +129,9 @@
     $('stockUpdated').textContent = updatedLabel();
     var q = ($('stockSearch').value || '').trim().toLowerCase();
     var rows = stockRows.filter(function (row) {
+      var flags = F.notesFlags(row.Notes);
+      if (stockFilter === 'dead' && !flags.dead) return false;
+      if (stockFilter === 'above' && !(flags.aboveMarket || flags.underCost)) return false;
       if (!q) return true;
       return String(row.Player || '').toLowerCase().indexOf(q) !== -1 ||
         String(row.Card || '').toLowerCase().indexOf(q) !== -1;
@@ -139,20 +150,28 @@
       var flags = F.notesFlags(row.Notes);
       var prices = flags.unverified
         ? '<div class="stock-meta">No MV, check comps</div>'
-        : '<div class="price-row"><span class="price-ask">' + aud(F.num(row.Ask_AUD) || 0) +
-          '</span><span class="price-haggle">' + aud(F.num(row.HaggleTo_AUD) || 0) +
-          '</span><span class="price-floor">' + aud(F.num(row.Floor_AUD) || 0) + '</span></div>';
+        : '<div class="price-row"><span class="price-ask">' + aud(platformGross(row.Ask_AUD) || 0) +
+          '</span><span class="price-haggle">' + aud(platformGross(row.HaggleTo_AUD) || 0) +
+          '</span><span class="price-floor">' + aud(platformGross(row.Floor_AUD) || 0) + '</span></div>';
       return '<button type="button" class="stock-row' + (flags.unverified ? ' unverified' : '') + '" data-stock="' + idx + '">' +
         '<div class="stock-name">' + escapeHtml(row.Card || row.Player || 'Card') + '</div>' +
         '<div class="stock-meta">' + escapeHtml(row.Player || '') + ' · ' + escapeHtml(row.Location || '') + '</div>' +
         prices +
-        (flags.underCost ? '<span class="chip-under">under cost</span>' : '') +
+        stockChips(flags) +
         '</button>';
     }).join('');
     $('stockList').querySelectorAll('[data-stock]').forEach(function (btn) {
       btn.addEventListener('click', function () { openStock(rows[Number(btn.dataset.stock)]); });
     });
     if (window.FlipTags && window.FlipTags.isSelecting()) window.FlipTags.refresh();
+  }
+
+  function stockChips(flags) {
+    var html = '';
+    if (flags.dead) html += '<span class="chip-dead" title="Unsold 30+ days – small loss OK to free cash">DEAD 30+d</span>';
+    if (flags.aboveMarket || flags.underCost) html += '<span class="chip-market" title="Priced over market to protect profit – may sit">ABOVE MARKET</span>';
+    if (flags.smallLossOk) html += '<span class="chip-loss">SMALL LOSS OK</span>';
+    return html;
   }
 
   function openStock(row) {
@@ -164,13 +183,12 @@
       '<div class="stock-name">' + escapeHtml(row.Card || '') + '</div>' +
       '<div class="stock-meta">' + escapeHtml([row.Player, row.YearSet || row['Year/Set'], row.Grade, row.Location].filter(Boolean).join(' · ')) + '</div>' +
       (flags.unverified ? '<p class="hint">No MV, check comps</p>' :
-        '<div class="price-row"><span class="price-ask">Ask ' + aud(F.num(row.Ask_AUD) || 0) +
-        '</span><span class="price-haggle">Haggle ' + aud(F.num(row.HaggleTo_AUD) || 0) +
-        '</span><span class="price-floor">Floor ' + aud(F.num(row.Floor_AUD) || 0) + '</span></div>' +
+        '<div class="price-row"><span class="price-ask">Ask ' + aud(platformGross(row.Ask_AUD) || 0) +
+        '</span><span class="price-haggle">Haggle ' + aud(platformGross(row.HaggleTo_AUD) || 0) +
+        '</span><span class="price-floor">Floor ' + aud(platformGross(row.Floor_AUD) || 0) + '</span></div>' +
+        stockChips(flags) +
         '<label class="field" for="haggleOffer">Buyer offer (AUD)</label>' +
         '<input id="haggleOffer" type="number" inputmode="decimal">' +
-        '<label class="field" for="hagglePlat">Sell on</label>' +
-        '<select id="hagglePlat"><option value="cardshow">Card show</option><option value="facebook">Facebook</option><option value="whatnot">Whatnot</option><option value="ebay">eBay</option><option value="paypal">PayPal</option></select>' +
         '<div id="haggleOut" class="tool-out"></div>') +
       (row.Notes ? '<p class="hint">' + escapeHtml(row.Notes) + '</p>' : '');
     $('stockBack').addEventListener('click', function () {
@@ -179,21 +197,24 @@
     });
     if (!flags.unverified) {
       $('haggleOffer').addEventListener('input', function () { renderHaggle(row); });
-      $('hagglePlat').addEventListener('change', function () { renderHaggle(row); });
     }
   }
 
   function renderHaggle(row) {
     var offer = F.num($('haggleOffer').value);
-    var result = F.haggleVerdict(offer, row.Floor_AUD, row.HaggleTo_AUD);
+    var flags = F.notesFlags(row.Notes);
+    var floor = platformGross(row.Floor_AUD);
+    var haggleTo = platformGross(row.HaggleTo_AUD);
+    var result = F.haggleVerdict(offer, floor, haggleTo, flags.smallLossOk);
     if (!result) {
       $('haggleOut').innerHTML = '';
       return;
     }
-    var platform = M.platformById(settings(), $('hagglePlat').value || 'cardshow');
+    var platform = M.platformById(settings(), stockPlatform);
     var price = result.verdict === 'COUNTER' ? result.counter : offer;
     var net = M.netFromSale(price, platform);
-    $('haggleOut').innerHTML = '<div class="big">' + result.verdict + '</div>' +
+    var label = result.smallLoss ? 'ACCEPT (small loss)' : result.verdict;
+    $('haggleOut').innerHTML = '<div class="big">' + label + '</div>' +
       (result.counter != null ? '<div class="hero-sub">Counter at ' + aud(result.counter) + '</div>' : '') +
       '<div class="stat"><span>Net after fees</span><span class="v">' + aud(net) + '</span></div>';
     if (window.FlipHaptics) {
@@ -305,6 +326,24 @@
   $('stockRefresh').addEventListener('click', refreshFeeds);
   $('dealsRefresh').addEventListener('click', refreshFeeds);
   $('stockSearch').addEventListener('input', renderStock);
+  document.querySelectorAll('[data-stock-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stockFilter = btn.dataset.stockFilter;
+      document.querySelectorAll('[data-stock-filter]').forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      renderStock();
+    });
+  });
+  document.querySelectorAll('[data-stock-plat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stockPlatform = btn.dataset.stockPlat;
+      document.querySelectorAll('[data-stock-plat]').forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      renderStock();
+    });
+  });
   document.querySelectorAll('[data-stock-sort]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       stockSort = btn.dataset.stockSort;

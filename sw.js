@@ -1,5 +1,5 @@
 /* Flip Calculator service worker — cache the whole app for card-show use. */
-const CACHE = 'flip-calc-v20';
+const CACHE = 'flip-calc-v21';
 const PRECACHE = [
   './',
   './index.html',

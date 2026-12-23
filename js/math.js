@@ -85,6 +85,14 @@
     return compUsed * (1 - feeRate(platform)) - num(platform.fixed, 0);
   }
 
+  function grossFromNet(net, platform) {
+    var amount = num(net, null);
+    if (amount == null) return null;
+    var pct = feeRate(platform || {});
+    if (pct >= 1) return null;
+    return (amount + num(platform && platform.fixed, 0)) / (1 - pct);
+  }
+
   function compUsedFrom(comps, flawed, flawDiscountPct) {
     var med = median(comps);
     if (med == null) return null;
@@ -528,6 +536,7 @@
     ceilDollar: ceilDollar,
     compUsedFrom: compUsedFrom,
     netFromSale: netFromSale,
+    grossFromNet: grossFromNet,
     verdictForBid: verdictForBid,
     soldCountFrom: soldCountFrom,
     liquidityBand: liquidityBand,

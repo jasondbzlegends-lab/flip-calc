@@ -96,21 +96,25 @@
     return Number.isFinite(n) ? n : null;
   }
 
-  function haggleVerdict(offer, floor, haggleTo) {
+  function haggleVerdict(offer, floor, haggleTo, smallLossOk) {
     var bid = num(offer);
     var low = num(floor);
     var mid = num(haggleTo);
     if (bid == null || low == null || mid == null) return null;
-    if (bid >= mid) return { verdict: 'ACCEPT', counter: null };
-    if (bid < low) return { verdict: 'DECLINE', counter: null };
-    return { verdict: 'COUNTER', counter: (low + mid) / 2 };
+    if (bid < low) return { verdict: 'DECLINE', counter: null, smallLoss: false };
+    if (smallLossOk && bid < mid) return { verdict: 'ACCEPT', counter: null, smallLoss: true };
+    if (bid >= mid) return { verdict: 'ACCEPT', counter: null, smallLoss: false };
+    return { verdict: 'COUNTER', counter: (low + mid) / 2, smallLoss: false };
   }
 
   function notesFlags(notes) {
     var text = String(notes || '').toUpperCase();
     return {
       unverified: text.indexOf('UNVERIFIED') !== -1,
-      underCost: text.indexOf('UNDER COST') !== -1
+      underCost: text.indexOf('UNDER COST') !== -1,
+      dead: text.indexOf('DEAD 30+D') !== -1,
+      aboveMarket: text.indexOf('ABOVE MARKET') !== -1,
+      smallLossOk: text.indexOf('SMALL LOSS OK') !== -1
     };
   }
 

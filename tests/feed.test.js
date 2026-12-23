@@ -50,11 +50,18 @@ check('haggle helper accepts, counters, or declines', () => {
   assert.strictEqual(counter.verdict, 'COUNTER');
   assert.strictEqual(counter.counter, 37.5);
   assert.strictEqual(F.haggleVerdict(20, 30, 45).verdict, 'DECLINE');
+  assert.strictEqual(F.haggleVerdict(29, 30, 45, true).verdict, 'DECLINE');
+  const small = F.haggleVerdict(32, 30, 45, true);
+  assert.strictEqual(small.verdict, 'ACCEPT');
+  assert.strictEqual(small.smallLoss, true);
 });
 
-check('notes flags catch UNVERIFIED and UNDER COST', () => {
+check('notes flags catch the stock tokens', () => {
   assert.strictEqual(F.notesFlags('UNVERIFIED comp').unverified, true);
   assert.strictEqual(F.notesFlags('UNDER COST').underCost, true);
+  assert.strictEqual(F.notesFlags('DEAD 30+d').dead, true);
+  assert.strictEqual(F.notesFlags('ABOVE MARKET').aboveMarket, true);
+  assert.strictEqual(F.notesFlags('SMALL LOSS OK').smallLossOk, true);
   assert.strictEqual(F.notesFlags('fine').unverified, false);
 });
 
