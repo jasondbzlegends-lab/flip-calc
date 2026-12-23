@@ -32,6 +32,8 @@ jobs:
         run: node tests/feed.test.js
       - name: Run hot list tests
         run: node tests/hotlist.test.js
+      - name: Run card of the day tests
+        run: node tests/cotd.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

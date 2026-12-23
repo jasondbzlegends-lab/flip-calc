@@ -171,6 +171,21 @@
     if (state) hero.classList.add(state);
   }
 
+  function hapticVerdict(kind, el, key) {
+    if (!window.FlipHaptics) return;
+    if (kind === 'good') window.FlipHaptics.good(el, key);
+    if (kind === 'warn') window.FlipHaptics.warn(el, key);
+  }
+
+  function fillThemeControls() {
+    var theme = window.FlipTheme ? window.FlipTheme.current() : 'auto';
+    document.querySelectorAll('#themeSeg button').forEach(function (btn) {
+      btn.classList.toggle('on', btn.dataset.themeChoice === theme);
+    });
+    var hapticsOn = !window.FlipHaptics || window.FlipHaptics.enabled();
+    setToggle($('hapticsToggle'), hapticsOn);
+  }
+
   function compsFrom(a, b, c) {
     return [$(a).value, $(b).value, $(c).value];
   }
@@ -256,6 +271,7 @@
     $('fxManual').value = settings.fxMode === 'manual' ? settings.fxManual : '';
     $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
     fillFeeCards();
+    fillThemeControls();
   }
 
   function restoreForm() {
@@ -582,6 +598,8 @@
     if (result.bid) {
       var v = result.bid.verdict;
       setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      if (v === 'PROFIT') hapticVerdict('good', hero, 'bid:' + v + ':' + result.bid.bidUsd);
+      if (v === 'LOSS') hapticVerdict('warn', hero, 'bid:' + v + ':' + result.bid.bidUsd);
       $('maxBidOut').textContent = result.dontBuy ? "Don't buy" : moneyUsd(result.maxBid);
       $('maxBidAud').textContent = result.dontBuy ? '' : '≈ ' + moneyAud(M.usdToAud(M.round2(result.maxBid), currentFx()));
       if (v === 'PROFIT') {
@@ -693,6 +711,8 @@
     if (result.ask) {
       var v = result.ask.verdict;
       setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      if (v === 'PROFIT') hapticVerdict('good', hero, 'show:' + v + ':' + result.ask.askAud);
+      if (v === 'LOSS') hapticVerdict('warn', hero, 'show:' + v + ':' + result.ask.askAud);
       $('maxCashOut').textContent = result.dontBuy ? "Don't buy" : moneyAud(result.maxCashOffer);
       $('maxCashUsd').textContent = result.dontBuy ? '' : '≈ US$' + M.round2(M.audToUsd(result.maxCashOffer, currentFx())).toFixed(2);
       if (v === 'PROFIT') {
@@ -1068,6 +1088,18 @@
       recalcAll();
     });
     $('refreshFx').addEventListener('click', function () { fetchFx(); });
+    document.querySelectorAll('#themeSeg button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (window.FlipTheme) window.FlipTheme.set(btn.dataset.themeChoice);
+        fillThemeControls();
+      });
+    });
+    $('hapticsToggle').addEventListener('click', function () {
+      var on = $('hapticsToggle').getAttribute('aria-pressed') !== 'true';
+      if (window.FlipHaptics) window.FlipHaptics.setEnabled(on);
+      setToggle($('hapticsToggle'), on);
+    });
+
     $('resetSettings').addEventListener('click', function () {
       var keepFx = {
         fxLast: settings.fxLast,
@@ -1079,6 +1111,8 @@
       settings.fxSource = keepFx.fxSource;
       settings.fxUpdated = keepFx.fxUpdated;
       persistSettings();
+      if (window.FlipTheme) window.FlipTheme.set('auto');
+      if (window.FlipHaptics) window.FlipHaptics.setEnabled(true);
       fillSettingsFields();
       fillPlatformButtons();
       recalcAll();
@@ -1102,6 +1136,7 @@
   }
 
   if (!localStorage.getItem(STORE_TIP)) $('firstTip').classList.remove('hidden');
+  if (window.FlipTheme) window.FlipTheme.apply();
   restoreForm();
   fillPlatformButtons();
   fillSettingsFields();

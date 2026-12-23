@@ -296,6 +296,11 @@
         var badge = row.querySelector('.stack-verdict');
         badge.textContent = v ? v.verdict : '–';
         badge.className = 'stack-verdict' + (v ? ' ' + v.verdict : '');
+        if (v && window.FlipHaptics) {
+          var hapticKey = 'stack:' + v.verdict + ':' + row.querySelector('.stack-ask').value;
+          if (v.verdict === 'Buy') window.FlipHaptics.good(badge, hapticKey);
+          if (v.verdict === 'Pass') window.FlipHaptics.warn(badge, hapticKey);
+        }
         if (v && v.verdict !== 'Pass') total += v.ask;
       });
       $('stackOut').innerHTML = '<div class="hero-sub">Stack total</div><div class="big">' + aud(total) + '</div>';

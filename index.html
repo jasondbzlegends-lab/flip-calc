@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070b">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('fc_theme') || 'auto';
+        if (theme !== 'light' && theme !== 'dark') theme = 'auto';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'auto');
+      }
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Flip Calc">
@@ -31,6 +42,15 @@
   </div>
   <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
   <div class="share-banner hidden" id="shareBanner">Shared calc - edit anything</div>
+  <aside class="cotd hidden" id="cotdBanner">
+    <button type="button" class="cotd-main" id="cotdOpen">
+      <div class="cotd-kicker">Card of the day</div>
+      <div class="cotd-title" id="cotdTitle"></div>
+      <div class="cotd-buy" id="cotdBuy"></div>
+      <div class="cotd-reason" id="cotdReason"></div>
+    </button>
+    <button type="button" class="cotd-dismiss" id="cotdDismiss" aria-label="Dismiss card of the day">×</button>
+  </aside>
   <div class="toast hidden" id="toast">Link copied</div>
 
   <!-- MAX BID -->
@@ -279,6 +299,21 @@
       <div class="verdict-line">These stay on this phone. Most people never need to change them.</div>
     </div>
 
+    <label class="field">Theme</label>
+    <div class="seg" id="themeSeg">
+      <button type="button" class="chip" data-theme-choice="auto">Auto</button>
+      <button type="button" class="chip" data-theme-choice="light">Light</button>
+      <button type="button" class="chip" data-theme-choice="dark">Dark</button>
+    </div>
+    <p class="hint">Auto follows the phone setting.</p>
+    <button type="button" class="toggle" id="hapticsToggle" aria-pressed="true">
+      <div>
+        <span>Haptics</span>
+        <small>A short buzz, or a flash on iPhone, for Profit, Buy, Accept, Loss and Decline</small>
+      </div>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+
     <label class="field" for="fxManual">Dollar rate: Australian dollars for 1 US dollar</label>
     <input id="fxManual" type="number" inputmode="decimal" step="0.0001" placeholder="Leave blank for live rate" autocomplete="off">
     <p class="hint" id="fxHelp">The live rate loads when you open the app.</p>
@@ -389,9 +424,12 @@
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/feed.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/haptics.js"></script>
   <script src="js/app.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/private.js"></script>
   <script src="js/hotlist.js"></script>
+  <script src="js/cotd.js"></script>
 </body>
 </html>

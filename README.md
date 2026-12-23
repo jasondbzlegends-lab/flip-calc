@@ -20,7 +20,7 @@ After the first load, the app keeps working offline (handy at card shows). It us
 3. **Show** — cash offer at an in-person show, with no Card Hobby costs.
 4. **Hot** — public player list loaded from the daily gist, with an offline copy and the repo fallback.
 5. **History** — saved Max Bid checks (last 50) and CSV export.
-6. **Settings** — FX, Card Hobby costs, target profit %, min profit, flaw discount, platform fees.
+6. **Settings** — theme, haptics, FX, Card Hobby costs, target profit %, min profit, flaw discount, platform fees.
 
 ## Tests
 
@@ -30,6 +30,7 @@ node tests/share.test.js
 node tests/tools.test.js
 node tests/feed.test.js
 node tests/hotlist.test.js
+node tests/cotd.test.js
 ```
 
 ## GitHub Pages

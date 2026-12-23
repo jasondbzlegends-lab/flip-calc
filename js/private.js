@@ -189,6 +189,11 @@
     $('haggleOut').innerHTML = '<div class="big">' + result.verdict + '</div>' +
       (result.counter != null ? '<div class="hero-sub">Counter at ' + aud(result.counter) + '</div>' : '') +
       '<div class="stat"><span>Net after fees</span><span class="v">' + aud(net) + '</span></div>';
+    if (window.FlipHaptics) {
+      var key = 'haggle:' + result.verdict + ':' + offer;
+      if (result.verdict === 'ACCEPT') window.FlipHaptics.good($('haggleOut'), key);
+      if (result.verdict === 'DECLINE') window.FlipHaptics.warn($('haggleOut'), key);
+    }
   }
 
   function platformIdFromName(name) {
