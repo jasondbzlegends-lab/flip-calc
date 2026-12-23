@@ -152,6 +152,7 @@
     $('stockList').querySelectorAll('[data-stock]').forEach(function (btn) {
       btn.addEventListener('click', function () { openStock(rows[Number(btn.dataset.stock)]); });
     });
+    if (window.FlipTags && window.FlipTags.isSelecting()) window.FlipTags.refresh();
   }
 
   function openStock(row) {
@@ -313,6 +314,11 @@
       renderStock();
     });
   });
+
+  window.FlipPrivateRefresh = function () {
+    renderStock();
+    renderDeals();
+  };
 
   stockRows = loadJson(STOCK_STORE, []) || [];
   dealRows = loadJson(DEALS_STORE, []) || [];

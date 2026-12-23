@@ -1,5 +1,5 @@
 /* Flip Calculator service worker — cache the whole app for card-show use. */
-const CACHE = 'flip-calc-v19';
+const CACHE = 'flip-calc-v20';
 const PRECACHE = [
   './',
   './index.html',
@@ -19,6 +19,10 @@ const PRECACHE = [
   './js/backup.js',
   './js/onboard.js',
   './js/backup-ui.js',
+  './js/cards.js',
+  './js/cardpage.js',
+  './js/tags.js',
+  './js/vendor/qrcode.js',
   './data/hotlist.json',
   './manifest.webmanifest',
   './icons/icon.svg',

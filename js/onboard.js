@@ -21,6 +21,8 @@
     hot: 'A daily player list with buy-under prices. Tap a card for solds, Calc and search.',
     tools: 'Extra calculators. Open one, then go back when you are done.',
     stock: 'Your cards for sale. Search, sort, and check a buyer offer against the floor.',
+    printTags: 'Print tags makes black-and-white labels for the Munbyn printer. A QR code opens the public card page.',
+    publicCard: 'This public page shows the asking price and recent solds. It never shows floor, haggle or cost.',
     deals: 'Today’s deals from the private feed. Calc fills Max Bid from the comp.',
     history: 'Saved Max Bid checks. Export them as a spreadsheet if you want a copy.',
     settings: 'Theme, backup, the feed key and the fee settings stay on this phone.',
@@ -133,6 +135,10 @@
 
   addHelp();
   if ($('appVersion') && C) $('appVersion').textContent = 'FlipCalc ' + C.APP_VERSION;
-  if (!localStorage.getItem(WALK_KEY)) openWalk();
+  var publicRoute = window.FlipCards && window.FlipCards.cardIdFromLocation(location);
+  if (publicRoute) {
+    $('walkthrough').classList.add('hidden');
+    $('whatsNew').classList.add('hidden');
+  } else if (!localStorage.getItem(WALK_KEY)) openWalk();
   else maybeWhatsNew();
 })();

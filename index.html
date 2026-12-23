@@ -28,6 +28,16 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <main class="public-card-page hidden" id="publicCard"></main>
+  <style id="printPageStyle"></style>
+  <div class="print-sheet hidden" id="printSheet">
+    <div class="print-toolbar">
+      <button type="button" class="btn" id="printNow">Print / Save PDF</button>
+      <button type="button" class="btn secondary" id="printClose">Close</button>
+      <p class="hint">On iPhone: Share → Print, or save PDF and print from the Munbyn app.</p>
+    </div>
+    <div id="printPreview"></div>
+  </div>
   <header class="app-header">
     <div class="brand">
       <img class="brand-mark" src="icons/icon.svg" width="40" height="40" alt="">
@@ -383,6 +393,17 @@
       <div class="verdict-line" id="stockUpdated">Not loaded yet</div>
     </div>
     <button type="button" class="btn secondary" id="stockRefresh">Refresh</button>
+    <button type="button" class="btn secondary" id="printTags">Print tags</button>
+    <button type="button" class="help-btn stock-help" data-help="printTags" aria-label="Help for print tags">?</button>
+    <div class="hidden" id="tagTools">
+      <button type="button" class="btn secondary" id="tagSelectAll">Select all</button>
+      <div class="seg" style="margin-top:8px">
+        <button type="button" class="chip on" data-label-size="4x6">4×6 (3 tags per label)</button>
+        <button type="button" class="chip" data-label-size="50x30">50×30 mm (1 per label)</button>
+        <button type="button" class="chip" data-label-size="62x29">62×29 mm (1 per label)</button>
+      </div>
+      <button type="button" class="btn" id="tagPreview">Preview tags</button>
+    </div>
     <label class="field" for="stockSearch">Search player or card</label>
     <input id="stockSearch" class="text-input" type="text" autocomplete="off">
     <div class="seg" style="margin-top:8px">
@@ -459,6 +480,8 @@
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/feed.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/haptics.js"></script>
   <script src="js/app.js"></script>
@@ -471,5 +494,7 @@
   <script src="js/backup.js"></script>
   <script src="js/onboard.js"></script>
   <script src="js/backup-ui.js"></script>
+  <script src="js/cardpage.js"></script>
+  <script src="js/tags.js"></script>
 </body>
 </html>

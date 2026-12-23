@@ -945,6 +945,112 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
+body.public-card .app-header,
+body.public-card .cotd,
+body.public-card .panel,
+body.public-card .nav-dock,
+body.public-card .nav-pill,
+body.public-card .offline-banner,
+body.public-card .share-banner,
+body.public-card .walkthrough,
+body.public-card #walkthrough,
+body.public-card #whatsNew {
+  display: none !important;
+}
+body.public-card { padding-bottom: 24px; }
+.public-card-page { display: block; }
+.public-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  position: relative;
+  min-height: 44px;
+}
+.public-head strong { font-size: 22px; }
+.public-head span { color: var(--mint); }
+.public-help { position: static; margin-left: auto; }
+.public-player { margin: 0; font-size: 28px; font-weight: 800; }
+.public-line { margin: 4px 0 0; color: var(--muted); font-weight: 650; }
+.public-ask { margin-top: 16px; font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.public-offers { margin: 4px 0 0; font-weight: 800; }
+.public-block { margin-top: 20px; }
+.public-block h2 { margin: 0 0 8px; font-size: 16px; }
+.public-sold { margin-top: 6px; font-weight: 650; }
+.public-sold a { color: var(--blue); }
+.public-photos { display: grid; gap: 8px; margin-bottom: 12px; }
+.public-photos img { width: 100%; border-radius: 14px; }
+.stock-help { position: static; margin: 8px 0; }
+.tag-pick { display: flex; gap: 10px; align-items: flex-start; }
+.tag-pick .stock-name, .tag-pick .stock-meta { display: block; }
+.tag-pick input { width: 22px; height: 22px; min-height: 22px; margin-top: 4px; }
+.chip-warn {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--liq-slow);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.print-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: auto;
+  background: #fff;
+  color: #000;
+  padding: 12px;
+}
+.print-toolbar { margin-bottom: 12px; }
+.label-page {
+  background: #fff;
+  color: #000;
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+}
+.label-4x6 { width: 101.6mm; height: 152.4mm; }
+.label-50x30 { width: 50mm; height: 30mm; }
+.label-62x29 { width: 62mm; height: 29mm; }
+.tag { color: #000; background: #fff; overflow: hidden; }
+.tag-4x6 { height: 48mm; }
+.tag-50x30, .tag-62x29 { height: 100%; }
+.tag-bar {
+  background: #000;
+  color: #fff;
+  font-weight: 800;
+  padding: 1mm 2mm;
+  font-size: 11px;
+}
+.tag-body { display: flex; gap: 2mm; padding: 1.5mm 2mm; }
+.tag-copy { flex: 1; min-width: 0; }
+.tag-player { font-weight: 800; font-size: 12px; }
+.tag-set { font-size: 9px; line-height: 1.2; }
+.tag-ask { font-size: 18px; font-weight: 800; margin-top: 1mm; }
+.tag-offers, .tag-ref, .tag-qr { font-size: 9px; font-weight: 700; }
+.tag-qr { width: 22mm; text-align: center; }
+.tag-qr svg { width: 20mm; height: 20mm; }
+.tag-50x30 .tag-bar, .tag-62x29 .tag-bar { font-size: 8px; padding: 0.6mm 1.5mm; }
+.tag-50x30 .tag-player, .tag-62x29 .tag-player { font-size: 9px; }
+.tag-50x30 .tag-set, .tag-62x29 .tag-set { font-size: 7px; }
+.tag-50x30 .tag-ask, .tag-62x29 .tag-ask { font-size: 12px; }
+.tag-50x30 .tag-offers, .tag-50x30 .tag-ref, .tag-62x29 .tag-offers, .tag-62x29 .tag-ref { font-size: 7px; }
+.tag-50x30 .tag-qr, .tag-62x29 .tag-qr { width: 14mm; font-size: 7px; }
+.tag-50x30 .tag-qr svg, .tag-62x29 .tag-qr svg { width: 12mm; height: 12mm; }
+.tag-50x30 .tag-body, .tag-62x29 .tag-body { padding: 0.8mm 1.5mm; }
+@media screen {
+  .label-page { zoom: 0.92; }
+}
+.cut-line { border-top: 1px dashed #000; margin: 1mm 0; }
+@media print {
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
+  .print-sheet { position: static; padding: 0; overflow: visible; }
+  .print-toolbar { display: none; }
+  .label-page { margin: 0; zoom: 1; break-after: page; page-break-after: always; }
+}
+
 @media (max-width: 380px) {
   .hero .big { font-size: 44px; }
   body { padding-left: 10px; padding-right: 10px; }

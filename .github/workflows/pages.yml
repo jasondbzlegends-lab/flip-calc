@@ -36,6 +36,8 @@ jobs:
         run: node tests/cotd.test.js
       - name: Run backup tests
         run: node tests/backup.test.js
+      - name: Run card page tests
+        run: node tests/cards.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
