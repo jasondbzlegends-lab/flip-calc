@@ -409,17 +409,21 @@
     <p class="note" id="hotFootnote"></p>
   </section>
 
-  <nav class="nav" aria-label="Main">
-    <button type="button" class="on" data-tab="bid">Max Bid</button>
-    <button type="button" data-tab="sell">Sell</button>
-    <button type="button" data-tab="show">Show</button>
-    <button type="button" data-tab="hot">Hot</button>
-    <button type="button" data-tab="tools">Tools</button>
-    <button type="button" class="private-tab hidden" data-tab="stock">Stock</button>
-    <button type="button" class="private-tab hidden" data-tab="deals">Deals</button>
-    <button type="button" data-tab="history">History</button>
-    <button type="button" data-tab="settings">Settings</button>
-  </nav>
+  <div class="nav-dock" id="navDock">
+    <button type="button" class="nav-handle" id="navHandle" aria-expanded="true" aria-controls="mainNav" aria-label="Hide tab bar"></button>
+    <nav class="nav" id="mainNav" aria-label="Main">
+      <button type="button" class="on" data-tab="bid">Max Bid</button>
+      <button type="button" data-tab="sell">Sell</button>
+      <button type="button" data-tab="show">Show</button>
+      <button type="button" data-tab="hot">Hot</button>
+      <button type="button" data-tab="tools">Tools</button>
+      <button type="button" class="private-tab hidden" data-tab="stock">Stock</button>
+      <button type="button" class="private-tab hidden" data-tab="deals">Deals</button>
+      <button type="button" data-tab="history">History</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </nav>
+  </div>
+  <button type="button" class="nav-pill hidden" id="navPill" aria-label="Show tab bar"></button>
 
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
@@ -431,5 +435,6 @@
   <script src="js/private.js"></script>
   <script src="js/hotlist.js"></script>
   <script src="js/cotd.js"></script>
+  <script src="js/nav.js"></script>
 </body>
 </html>
