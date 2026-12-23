@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Flip Calc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Work out a Card Hobby max bid, a cash offer at a card show, and an Australian resale price.">
+  <title>Flip Calculator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <h1>Flip Calculator</h1>
+      <p id="fxLine">Dollar rate loading…</p>
+    </div>
+    <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+  </header>
+
+  <div class="tip hidden" id="firstTip">
+    <p><strong>Quick start.</strong> Type the CardLadder sold price. The big number updates as you type. After the first visit this works with no signal.</p>
+    <button type="button" class="tip-ok" id="tipOk">Got it</button>
+  </div>
+  <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
+
+  <!-- MAX BID -->
+  <section class="panel active" id="panel-bid" data-panel="bid">
+    <div class="hero" id="bidHero">
+      <div class="kicker">Max bid</div>
+      <div class="big" id="maxBidOut">–</div>
+      <div class="verdict-line" id="bidVerdictLine">Enter a CardLadder sold price</div>
+    </div>
+
+    <label class="field" for="comp1">CardLadder sold price (AUD)</label>
+    <input id="comp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+    <div class="row-2">
+      <div>
+        <label class="field" for="comp2">2nd price, optional</label>
+        <input id="comp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+      </div>
+      <div>
+        <label class="field" for="comp3">3rd price, optional</label>
+        <input id="comp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">If you enter more than one sold price, the middle one is used.</p>
+
+    <label class="field" for="sold30">How many sold in the last 30 days? (from CardLadder)</label>
+    <input id="sold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <div class="seg liq-chips" id="sold30Chips">
+      <button type="button" data-sold="0">0</button>
+      <button type="button" data-sold="1">1-2</button>
+      <button type="button" data-sold="3">3-7</button>
+      <button type="button" data-sold="8">8+</button>
+    </div>
+    <div class="liq-row hidden" id="bidLiqRow">
+      <span class="liq-badge" id="bidLiqBadge"></span>
+    </div>
+    <p class="warn hidden" id="bidDeadWarn">Hard to resell: only buy very cheap</p>
+
+    <button type="button" class="toggle" id="flawed" aria-pressed="false">
+      <div>
+        <span>Damaged or flawed card</span>
+        <small id="flawHint">Takes 25% off the sold price</small>
+      </div>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+
+    <label class="field">Where will you sell it?</label>
+    <div class="seg" id="bidPlat"></div>
+
+    <div class="row-2">
+      <div>
+        <label class="field" for="cardsInOrder">Cards in this order</label>
+        <input id="cardsInOrder" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+      </div>
+      <div>
+        <label class="field" for="parcelCards">Cards in the AU parcel</label>
+        <input id="parcelCards" type="number" inputmode="decimal" min="1" step="1" value="1" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Card Hobby shipping is split across the cards in this order.</p>
+    <label class="field" for="parcelAud">China to Australia parcel cost (AUD)</label>
+    <input id="parcelAud" type="number" inputmode="decimal" placeholder="0" value="0" autocomplete="off">
+    <p class="hint">This parcel cost is split across the cards in the Australian parcel.</p>
+
+    <label class="field" for="yourBid">Your bid in US dollars, optional</label>
+    <input id="yourBid" type="number" inputmode="decimal" placeholder="e.g. 20" autocomplete="off">
+
+    <div class="card">
+      <div class="stat"><span>Highest bid with no profit</span><span class="v" id="beBidOut">–</span></div>
+      <div class="stat"><span>Sold price used</span><span class="v" id="compUsedOut">–</span></div>
+      <div class="stat"><span>Money left after selling fees</span><span class="v" id="netOut">–</span></div>
+      <div class="stat"><span>Profit if you win at the max bid</span><span class="v" id="profitMaxOut">–</span></div>
+      <div class="stat"><span>Whatnot price that covers your cost</span><span class="v" id="safeStartOut">–</span></div>
+      <div class="stat"><span>Flip multiple in use</span><span class="v" id="bidMultipleOut">–</span></div>
+    </div>
+
+    <div class="card hidden" id="bidResultCard">
+      <div class="stat"><span>Total cost to get the card</span><span class="v" id="landedOut">–</span></div>
+      <div class="stat"><span>Profit at your bid</span><span class="v" id="bidProfitOut">–</span></div>
+      <div class="stat"><span>Return</span><span class="v" id="bidRoiOut">–</span></div>
+      <div class="stat"><span>Result</span><span class="v" id="bidVerdictOut">–</span></div>
+    </div>
+
+    <div class="save-box">
+      <label class="field" for="cardName">Card name, for history</label>
+      <input id="cardName" type="text" placeholder="e.g. 2018 Prizm Luka Silver" autocomplete="off">
+      <label class="field">Who is checking?</label>
+      <div class="seg" id="whoSeg">
+        <button type="button" data-who="Jason" class="on">Jason</button>
+        <button type="button" data-who="H">H</button>
+      </div>
+      <button type="button" class="btn" id="saveCheck">Save this check</button>
+    </div>
+  </section>
+
+  <!-- SELL PRICE -->
+  <section class="panel" id="panel-sell" data-panel="sell">
+    <div class="hero" id="sellHero">
+      <div class="kicker">Whatnot list price</div>
+      <div class="big" id="sellHeroOut">–</div>
+      <div class="verdict-line" id="sellVerdictLine">Enter what you paid</div>
+    </div>
+
+    <label class="field" for="paidAud">What you paid in total (AUD)</label>
+    <input id="paidAud" type="number" inputmode="decimal" placeholder="e.g. 36" autocomplete="off">
+    <div class="row-2">
+      <div>
+        <label class="field" for="targetProfit">Profit you want (AUD)</label>
+        <input id="targetProfit" type="number" inputmode="decimal" value="10" autocomplete="off">
+      </div>
+      <div>
+        <label class="field" for="targetRoi">Return you want (%)</label>
+        <input id="targetRoi" type="number" inputmode="decimal" value="20" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Prices are rounded up to whole dollars.</p>
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sell on</th>
+            <th>No profit</th>
+            <th>Your profit</th>
+            <th>Your return</th>
+          </tr>
+        </thead>
+        <tbody id="sellBody">
+          <tr><td colspan="4">Enter what you paid.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SHOW -->
+  <section class="panel" id="panel-show" data-panel="show">
+    <div class="hero" id="showHero">
+      <div class="kicker">Max cash offer</div>
+      <div class="big" id="maxCashOut">–</div>
+      <div class="verdict-line" id="showVerdictLine">Enter a CardLadder sold price</div>
+    </div>
+    <p class="hint">Buying in person with cash. No Card Hobby shipping or fees.</p>
+
+    <label class="field" for="showComp1">CardLadder sold price (AUD)</label>
+    <input id="showComp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+    <div class="row-2">
+      <div>
+        <label class="field" for="showComp2">2nd price, optional</label>
+        <input id="showComp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+      </div>
+      <div>
+        <label class="field" for="showComp3">3rd price, optional</label>
+        <input id="showComp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+      </div>
+    </div>
+
+    <label class="field" for="showSold30">How many sold in the last 30 days? (from CardLadder)</label>
+    <input id="showSold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <div class="seg liq-chips" id="showSold30Chips">
+      <button type="button" data-sold="0">0</button>
+      <button type="button" data-sold="1">1-2</button>
+      <button type="button" data-sold="3">3-7</button>
+      <button type="button" data-sold="8">8+</button>
+    </div>
+    <div class="liq-row hidden" id="showLiqRow">
+      <span class="liq-badge" id="showLiqBadge"></span>
+    </div>
+    <p class="warn hidden" id="showDeadWarn">Hard to resell: only buy very cheap</p>
+
+    <button type="button" class="toggle" id="showFlawed" aria-pressed="false">
+      <div>
+        <span>Damaged or flawed card</span>
+        <small>Same discount as Max Bid</small>
+      </div>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+
+    <label class="field">Where will you sell it?</label>
+    <div class="seg" id="showPlat"></div>
+
+    <div class="card">
+      <div class="stat"><span>Highest cash price with no profit</span><span class="v" id="showBeOut">–</span></div>
+      <div class="stat"><span>Sold price used</span><span class="v" id="showCompUsed">–</span></div>
+      <div class="stat"><span>Money left after selling fees</span><span class="v" id="showNetOut">–</span></div>
+      <div class="stat"><span>Flip multiple in use</span><span class="v" id="showMultipleOut">–</span></div>
+    </div>
+
+    <label class="field">Quick offers</label>
+    <div class="card" id="offerRows"><p class="hint">Enter a CardLadder sold price.</p></div>
+
+    <label class="field" for="askAud">They’re asking (AUD)</label>
+    <input id="askAud" type="number" inputmode="decimal" placeholder="e.g. 30" autocomplete="off">
+    <div class="card hidden" id="askCard">
+      <div class="stat"><span>Profit if you pay that</span><span class="v" id="askProfitOut">–</span></div>
+      <div class="stat"><span>Return</span><span class="v" id="askRoiOut">–</span></div>
+      <div class="stat"><span>Result</span><span class="v" id="askVerdictOut">–</span></div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="panel-history" data-panel="history">
+    <div class="hero slim">
+      <div class="kicker">Saved checks</div>
+      <div class="verdict-line" id="historyCount">Nothing saved yet</div>
+    </div>
+    <button type="button" class="btn secondary" id="exportCsv">Export spreadsheet (CSV)</button>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="panel-settings" data-panel="settings">
+    <div class="hero slim">
+      <div class="kicker">Settings</div>
+      <div class="verdict-line">These stay on this phone. Most people never need to change them.</div>
+    </div>
+
+    <label class="field" for="fxManual">Dollar rate: Australian dollars for 1 US dollar</label>
+    <input id="fxManual" type="number" inputmode="decimal" step="0.0001" placeholder="Leave blank for live rate" autocomplete="off">
+    <p class="hint" id="fxHelp">The live rate loads when you open the app.</p>
+    <div class="seg" style="margin-top:8px">
+      <button type="button" class="chip" id="useLiveFx">Use live rate</button>
+      <button type="button" class="chip" id="refreshFx">Refresh live rate</button>
+    </div>
+
+    <label class="field" for="chShip">Card Hobby shipping per order (USD)</label>
+    <input id="chShip" type="number" inputmode="decimal" step="0.01" autocomplete="off">
+    <label class="field" for="chFee">Card Hobby fee %</label>
+    <input id="chFee" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <label class="field" for="multiple">Good flip: sold price should be this many times the cost</label>
+    <input id="multiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <p class="hint">Used when the 30-day sales field is blank, or when sales are OK or HOT.</p>
+    <label class="field" for="slowAdd">Slow cards: extra multiple added on top</label>
+    <input id="slowAdd" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <p class="hint">Default 0.4, so slow cards need 2.0 times the cost.</p>
+    <label class="field" for="deadMultiple">Dead cards: multiple required</label>
+    <input id="deadMultiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <label class="field" for="flawPct">Damaged card discount %</label>
+    <input id="flawPct" type="number" inputmode="decimal" step="1" autocomplete="off">
+
+    <label class="field">Selling fees</label>
+    <div id="feeBody"></div>
+    <button type="button" class="btn secondary" id="resetSettings">Reset settings to defaults</button>
+    <p class="note">After the first load, the calculator works offline with the last saved dollar rate.</p>
+  </section>
+
+  <nav class="nav" aria-label="Main">
+    <button type="button" class="on" data-tab="bid">Max Bid</button>
+    <button type="button" data-tab="sell">Sell</button>
+    <button type="button" data-tab="show">Show</button>
+    <button type="button" data-tab="history">History</button>
+    <button type="button" data-tab="settings">Settings</button>
+  </nav>
+
+  <script src="js/math.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

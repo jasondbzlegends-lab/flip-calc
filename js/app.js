@@ -1,0 +1,794 @@
+(function () {
+  'use strict';
+
+  var M = window.FlipMath;
+  var STORE_SETTINGS = 'fc_settings';
+  var STORE_HISTORY = 'fc_history';
+  var STORE_WHO = 'fc_who';
+  var STORE_FORM = 'fc_form';
+  var STORE_TIP = 'fc_tip_seen';
+  var FX_URL = 'https://open.er-api.com/v6/latest/USD';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function loadJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function defaultSettings() {
+    var d = M.cloneDefaults();
+    return {
+      fxMode: 'auto',
+      fxManual: d.fx,
+      fxLast: d.fx,
+      fxSource: 'fallback',
+      fxUpdated: null,
+      chShipUsd: d.chShipUsd,
+      chFeePct: d.chFeePct,
+      goodFlipMultiple: d.goodFlipMultiple,
+      slowMultipleAdd: d.slowMultipleAdd,
+      deadMultiple: d.deadMultiple,
+      flawDiscountPct: d.flawDiscountPct,
+      platforms: d.platforms
+    };
+  }
+
+  function mergeSettings(saved) {
+    var base = defaultSettings();
+    if (!saved || typeof saved !== 'object') return base;
+    var out = Object.assign(base, saved);
+    out.platforms = Object.assign({}, base.platforms, saved.platforms || {});
+    M.PLATFORM_ORDER.forEach(function (id) {
+      out.platforms[id] = Object.assign({}, base.platforms[id], (saved.platforms && saved.platforms[id]) || {});
+      out.platforms[id].id = id;
+    });
+    return out;
+  }
+
+  var settings = mergeSettings(loadJson(STORE_SETTINGS, null));
+  var history = loadJson(STORE_HISTORY, []);
+  if (!Array.isArray(history)) history = [];
+  var who = localStorage.getItem(STORE_WHO) || 'Jason';
+  var form = loadJson(STORE_FORM, {});
+  var bidPlatform = form.bidPlatform || 'whatnot';
+  var showPlatform = form.showPlat || 'whatnot';
+  var flawed = !!form.flawed;
+  var showFlawed = !!form.showFlawed;
+  var lastBidResult = null;
+  var activeTab = 'bid';
+
+  function persistSettings() {
+    saveJson(STORE_SETTINGS, settings);
+  }
+
+  function persistForm() {
+    saveJson(STORE_FORM, {
+      bidPlatform: bidPlatform,
+      showPlat: showPlatform,
+      flawed: flawed,
+      showFlawed: showFlawed,
+      comp1: $('comp1').value,
+      comp2: $('comp2').value,
+      comp3: $('comp3').value,
+      cardsInOrder: $('cardsInOrder').value,
+      parcelCards: $('parcelCards').value,
+      parcelAud: $('parcelAud').value,
+      yourBid: $('yourBid').value,
+      cardName: $('cardName').value,
+      paidAud: $('paidAud').value,
+      targetProfit: $('targetProfit').value,
+      targetRoi: $('targetRoi').value,
+      showComp1: $('showComp1').value,
+      showComp2: $('showComp2').value,
+      showComp3: $('showComp3').value,
+      askAud: $('askAud').value,
+      sold30: $('sold30').value,
+      showSold30: $('showSold30').value
+    });
+  }
+
+  function currentFx() {
+    if (settings.fxMode === 'manual' && Number(settings.fxManual) > 0) {
+      return Number(settings.fxManual);
+    }
+    if (Number(settings.fxLast) > 0) return Number(settings.fxLast);
+    return M.FALLBACK_FX;
+  }
+
+  function fxLabel() {
+    if (settings.fxMode === 'manual' && Number(settings.fxManual) > 0) return 'typed in by you';
+    if (settings.fxSource === 'live') return 'live';
+    if (settings.fxSource === 'saved') return navigator.onLine ? 'last saved' : 'last saved, offline';
+    return 'backup rate';
+  }
+
+  function renderFx() {
+    var fx = currentFx();
+    $('fxLine').textContent = 'A$' + fx.toFixed(4) + ' per US$1 · ' + fxLabel();
+    $('fxHelp').textContent = 'Using A$' + fx.toFixed(4) + ' per US$1 (' + fxLabel() + '). Backup rate is 1.5206.';
+  }
+
+  function moneyAud(x) {
+    var n = M.round2(x);
+    var sign = n < 0 ? '-' : '';
+    return sign + 'A$' + Math.abs(n).toFixed(2);
+  }
+
+  function moneyUsd(x) {
+    if (!(x > 0)) return "Don't buy";
+    return 'US$' + M.round2(x).toFixed(2);
+  }
+
+  function pct(x) {
+    return (x * 100).toFixed(1) + '%';
+  }
+
+  function verdictWord(v) {
+    if (v === 'GOOD FLIP') return 'Good flip';
+    if (v === 'THIN') return 'Thin profit';
+    return 'Loss';
+  }
+
+  function verdictHtml(v) {
+    var cls = v === 'GOOD FLIP' ? 'good' : v === 'THIN' ? 'thin' : 'loss';
+    return '<span class="verdict-pill ' + cls + '">' + verdictWord(v) + '</span>';
+  }
+
+  function setHeroState(hero, state) {
+    hero.classList.remove('dont', 'thin', 'loss');
+    if (state) hero.classList.add(state);
+  }
+
+  function compsFrom(a, b, c) {
+    return [$(a).value, $(b).value, $(c).value];
+  }
+
+  function mathSettings() {
+    return {
+      fx: currentFx(),
+      chShipUsd: Number(settings.chShipUsd),
+      chFeePct: Number(settings.chFeePct),
+      goodFlipMultiple: Number(settings.goodFlipMultiple),
+      slowMultipleAdd: Number(settings.slowMultipleAdd),
+      deadMultiple: Number(settings.deadMultiple),
+      flawDiscountPct: Number(settings.flawDiscountPct),
+      platforms: settings.platforms
+    };
+  }
+
+  function platformButtons(wrapId, selected, onPick) {
+    var wrap = $(wrapId);
+    wrap.innerHTML = '';
+    M.PLATFORM_ORDER.forEach(function (id) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.p = id;
+      var name = settings.platforms[id].name;
+      if (id === 'paypal') name = 'PayPal';
+      if (id === 'cardshow') name = 'Card show';
+      btn.textContent = name;
+      btn.className = id === selected ? 'on' : '';
+      btn.addEventListener('click', function () { onPick(id); });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function fillPlatformButtons() {
+    platformButtons('bidPlat', bidPlatform, function (id) {
+      bidPlatform = id;
+      fillPlatformButtons();
+      calcBid();
+      persistForm();
+    });
+    platformButtons('showPlat', showPlatform, function (id) {
+      showPlatform = id;
+      fillPlatformButtons();
+      calcShow();
+      persistForm();
+    });
+  }
+
+  function fillFeeCards() {
+    var body = $('feeBody');
+    body.innerHTML = '';
+    M.PLATFORM_ORDER.forEach(function (id) {
+      var p = settings.platforms[id];
+      var card = document.createElement('div');
+      card.className = 'fee-card';
+      card.innerHTML =
+        '<h3>' + p.name + '</h3>' +
+        '<div class="row-2">' +
+        '<div><label class="field">Fee %</label><input data-fee="' + id + '" data-k="feePct" type="number" inputmode="decimal" step="0.1" value="' + p.feePct + '"></div>' +
+        '<div><label class="field">Extra fee (AUD)</label><input data-fee="' + id + '" data-k="fixed" type="number" inputmode="decimal" step="0.01" value="' + p.fixed + '"></div>' +
+        '</div>';
+      body.appendChild(card);
+    });
+    body.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        settings.platforms[inp.dataset.fee][inp.dataset.k] = parseFloat(inp.value) || 0;
+        persistSettings();
+        recalcAll();
+      });
+    });
+  }
+
+  function fillSettingsFields() {
+    $('chShip').value = settings.chShipUsd;
+    $('chFee').value = settings.chFeePct;
+    $('multiple').value = settings.goodFlipMultiple;
+    $('slowAdd').value = settings.slowMultipleAdd;
+    $('deadMultiple').value = settings.deadMultiple;
+    $('flawPct').value = settings.flawDiscountPct;
+    $('fxManual').value = settings.fxMode === 'manual' ? settings.fxManual : '';
+    $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
+    fillFeeCards();
+  }
+
+  function restoreForm() {
+    if (form.comp1 != null) $('comp1').value = form.comp1;
+    if (form.comp2 != null) $('comp2').value = form.comp2;
+    if (form.comp3 != null) $('comp3').value = form.comp3;
+    if (form.cardsInOrder) $('cardsInOrder').value = form.cardsInOrder;
+    if (form.parcelCards) $('parcelCards').value = form.parcelCards;
+    if (form.parcelAud != null) $('parcelAud').value = form.parcelAud;
+    if (form.yourBid != null) $('yourBid').value = form.yourBid;
+    if (form.cardName != null) $('cardName').value = form.cardName;
+    if (form.paidAud != null) $('paidAud').value = form.paidAud;
+    if (form.targetProfit != null) $('targetProfit').value = form.targetProfit;
+    if (form.targetRoi != null) $('targetRoi').value = form.targetRoi;
+    if (form.showComp1 != null) $('showComp1').value = form.showComp1;
+    if (form.showComp2 != null) $('showComp2').value = form.showComp2;
+    if (form.showComp3 != null) $('showComp3').value = form.showComp3;
+    if (form.askAud != null) $('askAud').value = form.askAud;
+    if (form.sold30 != null) $('sold30').value = form.sold30;
+    if (form.showSold30 != null) $('showSold30').value = form.showSold30;
+    setToggle($('flawed'), flawed);
+    setToggle($('showFlawed'), showFlawed);
+    document.querySelectorAll('#whoSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.who === who);
+    });
+  }
+
+  function setToggle(btn, on) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function chipValueFor(sold) {
+    var band = M.liquidityBand(sold);
+    if (band === 'DEAD') return '0';
+    if (band === 'SLOW') return '1';
+    if (band === 'OK') return '3';
+    if (band === 'HOT') return '8';
+    return '';
+  }
+
+  function renderLiquidity(soldId, chipsId, rowId, badgeId, warnId, result) {
+    var sold = $(soldId).value;
+    var selected = chipValueFor(sold);
+    document.querySelectorAll('#' + chipsId + ' button').forEach(function (btn) {
+      btn.classList.toggle('on', btn.dataset.sold === selected);
+    });
+    var row = $(rowId);
+    var badge = $(badgeId);
+    var warn = $(warnId);
+    var band = (result && result.liquidity) || M.liquidityBand(sold);
+    if (!band) {
+      row.classList.add('hidden');
+      warn.classList.add('hidden');
+      badge.textContent = '';
+      badge.className = 'liq-badge';
+      return;
+    }
+    row.classList.remove('hidden');
+    badge.textContent = M.liquidityLabel(band);
+    badge.className = 'liq-badge ' + band.toLowerCase();
+    warn.classList.toggle('hidden', band !== 'DEAD');
+  }
+
+  function calcBid() {
+    persistForm();
+    var result = M.calcMaxBid({
+      comps: compsFrom('comp1', 'comp2', 'comp3'),
+      flawed: flawed,
+      platformId: bidPlatform,
+      cardsInOrder: $('cardsInOrder').value,
+      parcelAud: $('parcelAud').value,
+      parcelCards: $('parcelCards').value,
+      bidUsd: $('yourBid').value,
+      soldLast30: $('sold30').value,
+      fx: currentFx(),
+      settings: mathSettings()
+    });
+    lastBidResult = result;
+    var hero = $('bidHero');
+    if (!result.ok) {
+      setHeroState(hero, '');
+      $('maxBidOut').textContent = '–';
+      $('bidVerdictLine').textContent = 'Enter a CardLadder sold price';
+      ['beBidOut', 'compUsedOut', 'netOut', 'profitMaxOut', 'safeStartOut', 'bidMultipleOut'].forEach(function (id) {
+        $(id).textContent = '–';
+      });
+      $('bidResultCard').classList.add('hidden');
+      renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
+      return;
+    }
+
+    if (result.bid) {
+      var v = result.bid.verdict;
+      setHeroState(hero, v === 'GOOD FLIP' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      $('maxBidOut').textContent = result.dontBuy ? "Don't buy" : moneyUsd(result.maxBid);
+      if (v === 'GOOD FLIP') {
+        $('bidVerdictLine').textContent = 'Good flip: bid up to ' + moneyUsd(result.maxBid);
+      } else if (v === 'THIN') {
+        $('bidVerdictLine').textContent = 'Thin profit at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Max for a good flip is ' + moneyUsd(result.maxBid);
+      } else {
+        $('bidVerdictLine').textContent = 'Loss at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Stay at or under ' + moneyUsd(result.breakEvenBid);
+      }
+    } else if (result.dontBuy) {
+      setHeroState(hero, 'dont');
+      $('maxBidOut').textContent = "Don't buy";
+      $('bidVerdictLine').textContent = "Don't buy: the sale would not cover the costs";
+    } else if (result.liquidity === 'DEAD') {
+      setHeroState(hero, 'thin');
+      $('maxBidOut').textContent = moneyUsd(result.maxBid);
+      $('bidVerdictLine').textContent = 'Hard to resell: only buy very cheap. Bid up to ' + moneyUsd(result.maxBid);
+    } else {
+      setHeroState(hero, '');
+      $('maxBidOut').textContent = moneyUsd(result.maxBid);
+      $('bidVerdictLine').textContent = 'Good flip: bid up to ' + moneyUsd(result.maxBid);
+    }
+
+    $('beBidOut').textContent = moneyUsd(result.breakEvenBid);
+    $('compUsedOut').textContent = moneyAud(result.compUsed);
+    $('netOut').textContent = moneyAud(result.net);
+    $('profitMaxOut').textContent = result.dontBuy ? '–' : moneyAud(result.profitAtMax);
+    $('safeStartOut').textContent = result.whatnotSafeStart != null ? 'A$' + result.whatnotSafeStart : '–';
+    $('bidMultipleOut').textContent = String(result.multiple);
+    renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
+
+    if (result.bid) {
+      $('bidResultCard').classList.remove('hidden');
+      $('landedOut').textContent = moneyAud(result.bid.landed);
+      $('bidProfitOut').textContent = moneyAud(result.bid.profit);
+      $('bidProfitOut').className = result.bid.profit > 0 ? 'v good' : 'v loss';
+      $('bidRoiOut').textContent = pct(result.bid.roi);
+      $('bidVerdictOut').innerHTML = verdictHtml(result.bid.verdict);
+    } else {
+      $('bidResultCard').classList.add('hidden');
+    }
+  }
+
+  function calcSell() {
+    persistForm();
+    var result = M.calcSellPrice({
+      paidAud: $('paidAud').value,
+      targetProfit: $('targetProfit').value,
+      targetRoiPct: $('targetRoi').value,
+      settings: mathSettings()
+    });
+    var body = $('sellBody');
+    if (!result.ok) {
+      $('sellHeroOut').textContent = '–';
+      $('sellVerdictLine').textContent = 'Enter what you paid';
+      body.innerHTML = '<tr><td colspan="4">Enter what you paid.</td></tr>';
+      return;
+    }
+    var wn = result.rows[0];
+    $('sellHeroOut').textContent = 'A$' + wn.forProfit;
+    $('sellVerdictLine').textContent = 'On Whatnot, list at A$' + wn.forProfit + ' to make A$' + result.targetProfit + ' profit';
+    body.innerHTML = result.rows.map(function (row) {
+      return '<tr><td>' + row.platform.name + '</td><td>A$' + row.breakEven +
+        '</td><td>A$' + row.forProfit + '</td><td>A$' + row.forRoi + '</td></tr>';
+    }).join('');
+  }
+
+  function calcShow() {
+    persistForm();
+    var result = M.calcShow({
+      comps: compsFrom('showComp1', 'showComp2', 'showComp3'),
+      flawed: showFlawed,
+      platformId: showPlatform,
+      askAud: $('askAud').value,
+      soldLast30: $('showSold30').value,
+      settings: mathSettings()
+    });
+    var hero = $('showHero');
+    if (!result.ok) {
+      setHeroState(hero, '');
+      $('maxCashOut').textContent = '–';
+      $('showVerdictLine').textContent = 'Enter a CardLadder sold price';
+      $('showBeOut').textContent = '–';
+      $('showCompUsed').textContent = '–';
+      $('showNetOut').textContent = '–';
+      $('showMultipleOut').textContent = '–';
+      $('offerRows').innerHTML = '<p class="hint">Enter a CardLadder sold price.</p>';
+      $('askCard').classList.add('hidden');
+      renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
+      return;
+    }
+
+    if (result.ask) {
+      var v = result.ask.verdict;
+      setHeroState(hero, v === 'GOOD FLIP' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      $('maxCashOut').textContent = result.dontBuy ? "Don't buy" : moneyAud(result.maxCashOffer);
+      if (v === 'GOOD FLIP') {
+        $('showVerdictLine').textContent = 'Good flip: offer up to ' + moneyAud(result.maxCashOffer);
+      } else if (v === 'THIN') {
+        $('showVerdictLine').textContent = 'Thin profit at ' + moneyAud(result.ask.askAud) + '. Max for a good flip is ' + moneyAud(result.maxCashOffer);
+      } else {
+        $('showVerdictLine').textContent = 'Loss at ' + moneyAud(result.ask.askAud) + '. Stay at or under ' + moneyAud(result.breakEvenCash);
+      }
+    } else if (result.dontBuy) {
+      setHeroState(hero, 'dont');
+      $('maxCashOut').textContent = "Don't buy";
+      $('showVerdictLine').textContent = "Don't buy: the sale would not cover the fees";
+    } else if (result.liquidity === 'DEAD') {
+      setHeroState(hero, 'thin');
+      $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
+      $('showVerdictLine').textContent = 'Hard to resell: only buy very cheap. Offer up to ' + moneyAud(result.maxCashOffer);
+    } else {
+      setHeroState(hero, '');
+      $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
+      $('showVerdictLine').textContent = 'Good flip: offer up to ' + moneyAud(result.maxCashOffer);
+    }
+
+    $('showBeOut').textContent = moneyAud(result.breakEvenCash);
+    $('showCompUsed').textContent = moneyAud(result.compUsed);
+    $('showNetOut').textContent = moneyAud(result.net);
+    $('showMultipleOut').textContent = String(result.multiple);
+    renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
+    $('offerRows').innerHTML = result.offers.map(function (row) {
+      return '<div class="offer-row">' +
+        '<div class="pct">' + Math.round(row.pct * 100) + '%</div>' +
+        '<div><div class="cash">' + moneyAud(row.cash) + '</div>' +
+        '<div class="meta">Profit ' + moneyAud(row.profit) + ' · Return ' + pct(row.roi) + '</div></div>' +
+        '<div>' + verdictHtml(row.verdict) + '</div></div>';
+    }).join('');
+    if (result.ask) {
+      $('askCard').classList.remove('hidden');
+      $('askProfitOut').textContent = moneyAud(result.ask.profit);
+      $('askProfitOut').className = result.ask.profit > 0 ? 'v good' : 'v loss';
+      $('askRoiOut').textContent = pct(result.ask.roi);
+      $('askVerdictOut').innerHTML = verdictHtml(result.ask.verdict);
+    } else {
+      $('askCard').classList.add('hidden');
+    }
+  }
+
+  function recalcAll() {
+    renderFx();
+    calcBid();
+    calcSell();
+    calcShow();
+  }
+
+  function renderHistory() {
+    var list = $('historyList');
+    $('historyCount').textContent = history.length
+      ? history.length + ' saved, newest first'
+      : 'Nothing saved yet';
+    if (!history.length) {
+      list.innerHTML = '<p class="empty">No saved checks yet. On Max Bid, tap Save this check.</p>';
+      return;
+    }
+    list.innerHTML = history.map(function (item, idx) {
+      var r = item.results || {};
+      var verdict = r.verdict ? ' · ' + verdictWord(r.verdict) : '';
+      return '<article class="history-item">' +
+        '<header><div><h3>' + escapeHtml(item.cardName || 'Untitled card') + '</h3>' +
+        '<div class="when">' + escapeHtml(item.when) + '</div>' +
+        '<span class="who">' + escapeHtml(item.who) + '</span></div>' +
+        '<button type="button" class="btn danger" data-del="' + idx + '">Delete</button></header>' +
+        '<div class="stat"><span>Max bid</span><span class="v">' + escapeHtml(r.maxBidText || '–') + '</span></div>' +
+        '<div class="stat"><span>Sold price used</span><span class="v">' + escapeHtml(r.compUsedText || '–') + '</span></div>' +
+        '<div class="stat"><span>Your bid</span><span class="v">' + escapeHtml(r.bidText || '–') + verdict + '</span></div>' +
+        '</article>';
+    }).join('');
+    list.querySelectorAll('[data-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        history.splice(Number(btn.dataset.del), 1);
+        saveJson(STORE_HISTORY, history);
+        renderHistory();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function csvEscape(v) {
+    var s = v == null ? '' : String(v);
+    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCsv() {
+    var headers = [
+      'timestamp', 'who', 'card', 'sold1', 'sold2', 'sold3', 'flawed', 'platform',
+      'cardsInOrder', 'parcelAud', 'parcelCards', 'yourBidUsd', 'fx',
+      'maxBidUsd', 'breakEvenUsd', 'soldPriceUsedAud', 'netAud', 'profitAtMaxAud',
+      'landedAud', 'profitAud', 'roi', 'verdict'
+    ];
+    var lines = [headers.join(',')];
+    history.forEach(function (item) {
+      var i = item.inputs || {};
+      var r = item.results || {};
+      lines.push([
+        item.iso, item.who, item.cardName, i.comp1, i.comp2, i.comp3, i.flawed, i.platform,
+        i.cardsInOrder, i.parcelAud, i.parcelCards, i.yourBid, i.fx,
+        r.maxBid, r.breakEvenBid, r.compUsed, r.net, r.profitAtMax,
+        r.landed, r.profit, r.roi, r.verdict
+      ].map(csvEscape).join(','));
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'flip-calculator-history.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function saveCheck() {
+    if (!lastBidResult || !lastBidResult.ok) {
+      $('bidVerdictLine').textContent = 'Enter a CardLadder sold price before saving';
+      return;
+    }
+    var now = new Date();
+    var item = {
+      iso: now.toISOString(),
+      when: now.toLocaleString('en-AU'),
+      who: who,
+      cardName: $('cardName').value.trim() || 'Untitled card',
+      inputs: {
+        comp1: $('comp1').value,
+        comp2: $('comp2').value,
+        comp3: $('comp3').value,
+        flawed: flawed,
+        platform: bidPlatform,
+        cardsInOrder: $('cardsInOrder').value,
+        parcelAud: $('parcelAud').value,
+        parcelCards: $('parcelCards').value,
+        yourBid: $('yourBid').value,
+        soldLast30: $('sold30').value,
+        fx: currentFx()
+      },
+      results: {
+        maxBid: lastBidResult.dontBuy ? 0 : M.round2(lastBidResult.maxBid),
+        maxBidText: lastBidResult.dontBuy ? "Don't buy" : moneyUsd(lastBidResult.maxBid),
+        breakEvenBid: M.round2(lastBidResult.breakEvenBid),
+        compUsed: M.round2(lastBidResult.compUsed),
+        compUsedText: moneyAud(lastBidResult.compUsed),
+        net: M.round2(lastBidResult.net),
+        profitAtMax: M.round2(lastBidResult.profitAtMax),
+        landed: lastBidResult.bid ? M.round2(lastBidResult.bid.landed) : '',
+        profit: lastBidResult.bid ? M.round2(lastBidResult.bid.profit) : '',
+        roi: lastBidResult.bid ? lastBidResult.bid.roi : '',
+        verdict: lastBidResult.bid ? lastBidResult.bid.verdict : '',
+        bidText: lastBidResult.bid ? ('US$' + M.round2(lastBidResult.bid.bidUsd).toFixed(2)) : '–'
+      }
+    };
+    history.unshift(item);
+    history = history.slice(0, 50);
+    saveJson(STORE_HISTORY, history);
+    $('saveCheck').textContent = 'Saved';
+    setTimeout(function () { $('saveCheck').textContent = 'Save this check'; }, 1200);
+    renderHistory();
+  }
+
+  function clearCurrent() {
+    if (activeTab === 'show') {
+      $('showComp1').value = '';
+      $('showComp2').value = '';
+      $('showComp3').value = '';
+      $('askAud').value = '';
+      $('showSold30').value = '';
+      showFlawed = false;
+      showPlatform = 'whatnot';
+      setToggle($('showFlawed'), false);
+      fillPlatformButtons();
+      calcShow();
+      return;
+    }
+    if (activeTab === 'sell') {
+      $('paidAud').value = '';
+      $('targetProfit').value = '10';
+      $('targetRoi').value = '20';
+      calcSell();
+      return;
+    }
+    $('comp1').value = '';
+    $('comp2').value = '';
+    $('comp3').value = '';
+    $('yourBid').value = '';
+    $('sold30').value = '';
+    $('cardName').value = '';
+    $('cardsInOrder').value = '1';
+    $('parcelCards').value = '1';
+    $('parcelAud').value = '0';
+    flawed = false;
+    bidPlatform = 'whatnot';
+    setToggle($('flawed'), false);
+    fillPlatformButtons();
+    calcBid();
+  }
+
+  function fetchFx() {
+    return fetch(FX_URL, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('fx http');
+      return res.json();
+    }).then(function (data) {
+      var aud = data && data.rates && Number(data.rates.AUD);
+      if (!(aud > 0)) throw new Error('fx missing');
+      settings.fxLast = aud;
+      settings.fxSource = 'live';
+      settings.fxUpdated = new Date().toISOString();
+      persistSettings();
+      recalcAll();
+    }).catch(function () {
+      if (Number(settings.fxLast) > 0 && settings.fxLast !== M.FALLBACK_FX) settings.fxSource = 'saved';
+      else if (settings.fxSource === 'live') settings.fxSource = 'saved';
+      persistSettings();
+      renderFx();
+    });
+  }
+
+  function setTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.dataset.panel === name);
+    });
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.tab === name);
+    });
+    $('clearBtn').style.visibility = (name === 'history' || name === 'settings') ? 'hidden' : 'visible';
+    if (name === 'history') renderHistory();
+    window.scrollTo(0, 0);
+  }
+
+  function bind() {
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab); });
+    });
+
+    ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'cardName', 'sold30'].forEach(function (id) {
+      $(id).addEventListener('input', calcBid);
+    });
+    document.querySelectorAll('#sold30Chips button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('sold30').value = btn.dataset.sold;
+        calcBid();
+      });
+    });
+    ['paidAud', 'targetProfit', 'targetRoi'].forEach(function (id) {
+      $(id).addEventListener('input', calcSell);
+    });
+    ['showComp1', 'showComp2', 'showComp3', 'askAud', 'showSold30'].forEach(function (id) {
+      $(id).addEventListener('input', calcShow);
+    });
+    document.querySelectorAll('#showSold30Chips button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('showSold30').value = btn.dataset.sold;
+        calcShow();
+      });
+    });
+
+    $('flawed').addEventListener('click', function () {
+      flawed = !flawed;
+      setToggle($('flawed'), flawed);
+      calcBid();
+    });
+    $('showFlawed').addEventListener('click', function () {
+      showFlawed = !showFlawed;
+      setToggle($('showFlawed'), showFlawed);
+      calcShow();
+    });
+
+    document.querySelectorAll('#whoSeg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        who = b.dataset.who;
+        localStorage.setItem(STORE_WHO, who);
+        document.querySelectorAll('#whoSeg button').forEach(function (x) {
+          x.classList.toggle('on', x === b);
+        });
+      });
+    });
+
+    $('saveCheck').addEventListener('click', saveCheck);
+    $('exportCsv').addEventListener('click', exportCsv);
+    $('clearBtn').addEventListener('click', clearCurrent);
+    $('tipOk').addEventListener('click', function () {
+      localStorage.setItem(STORE_TIP, '1');
+      $('firstTip').classList.add('hidden');
+    });
+
+    ['chShip', 'chFee', 'multiple', 'slowAdd', 'deadMultiple', 'flawPct'].forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        settings.chShipUsd = parseFloat($('chShip').value) || 0;
+        settings.chFeePct = parseFloat($('chFee').value) || 0;
+        settings.goodFlipMultiple = parseFloat($('multiple').value) || 1;
+        settings.slowMultipleAdd = parseFloat($('slowAdd').value);
+        if (!Number.isFinite(settings.slowMultipleAdd)) settings.slowMultipleAdd = 0.4;
+        settings.deadMultiple = parseFloat($('deadMultiple').value) || 2.5;
+        settings.flawDiscountPct = parseFloat($('flawPct').value) || 0;
+        $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
+        persistSettings();
+        recalcAll();
+      });
+    });
+
+    $('fxManual').addEventListener('input', function () {
+      var v = parseFloat($('fxManual').value);
+      if (v > 0) {
+        settings.fxMode = 'manual';
+        settings.fxManual = v;
+      } else {
+        settings.fxMode = 'auto';
+      }
+      persistSettings();
+      recalcAll();
+    });
+    $('useLiveFx').addEventListener('click', function () {
+      settings.fxMode = 'auto';
+      $('fxManual').value = '';
+      persistSettings();
+      recalcAll();
+    });
+    $('refreshFx').addEventListener('click', function () { fetchFx(); });
+    $('resetSettings').addEventListener('click', function () {
+      var keepFx = {
+        fxLast: settings.fxLast,
+        fxSource: settings.fxSource,
+        fxUpdated: settings.fxUpdated
+      };
+      settings = defaultSettings();
+      settings.fxLast = keepFx.fxLast;
+      settings.fxSource = keepFx.fxSource;
+      settings.fxUpdated = keepFx.fxUpdated;
+      persistSettings();
+      fillSettingsFields();
+      fillPlatformButtons();
+      recalcAll();
+    });
+
+    window.addEventListener('online', function () {
+      document.body.classList.remove('is-offline');
+      fetchFx();
+    });
+    window.addEventListener('offline', function () {
+      document.body.classList.add('is-offline');
+      if (settings.fxSource === 'live') settings.fxSource = 'saved';
+      persistSettings();
+      renderFx();
+    });
+  }
+
+  function registerSw() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+
+  if (!localStorage.getItem(STORE_TIP)) $('firstTip').classList.remove('hidden');
+  restoreForm();
+  fillPlatformButtons();
+  fillSettingsFields();
+  bind();
+  if (!navigator.onLine) document.body.classList.add('is-offline');
+  if (settings.fxSource === 'live') settings.fxSource = 'saved';
+  persistSettings();
+  recalcAll();
+  renderHistory();
+  fetchFx();
+  registerSw();
+})();
