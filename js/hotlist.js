@@ -194,7 +194,7 @@ if (typeof document !== 'undefined') {
     function render() {
       var list = $('hotList');
       if (!data || !data.players) {
-        list.innerHTML = '<p class="empty">Hot list unavailable.</p>';
+        list.innerHTML = '<div class="empty-card">Hot list unavailable. Check the connection and try again.</div>';
         return;
       }
       $('hotUpdated').textContent = H.formatUpdated(data.updated) || 'Hot List';
@@ -207,7 +207,7 @@ if (typeof document !== 'undefined') {
         return p.tag === 'HOLD';
       });
       if (!players.length) {
-        list.innerHTML = '<p class="empty">No players in this filter.</p>';
+        list.innerHTML = '<div class="empty-card">No players in this filter.</div>';
         return;
       }
       list.innerHTML = players.map(function (p, index) {

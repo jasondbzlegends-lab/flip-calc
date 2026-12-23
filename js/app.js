@@ -1045,10 +1045,6 @@
     $('saveCheck').addEventListener('click', saveCheck);
     $('exportCsv').addEventListener('click', exportCsv);
     $('clearBtn').addEventListener('click', clearCurrent);
-    $('tipOk').addEventListener('click', function () {
-      localStorage.setItem(STORE_TIP, '1');
-      $('firstTip').classList.add('hidden');
-    });
 
     ['chShip', 'chFee', 'targetProfitPct', 'minProfit', 'slowProfitAdd', 'deadProfitPct', 'flawPct'].forEach(function (id) {
       $(id).addEventListener('input', function () {
@@ -1135,7 +1131,6 @@
     navigator.serviceWorker.register('./sw.js').catch(function () {});
   }
 
-  if (!localStorage.getItem(STORE_TIP)) $('firstTip').classList.remove('hidden');
   if (window.FlipTheme) window.FlipTheme.apply();
   restoreForm();
   fillPlatformButtons();

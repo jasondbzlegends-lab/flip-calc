@@ -1,5 +1,5 @@
 /* Flip Calculator service worker — cache the whole app for card-show use. */
-const CACHE = 'flip-calc-v18';
+const CACHE = 'flip-calc-v19';
 const PRECACHE = [
   './',
   './index.html',
@@ -15,13 +15,19 @@ const PRECACHE = [
   './js/haptics.js',
   './js/cotd.js',
   './js/nav.js',
+  './js/changelog.js',
+  './js/backup.js',
+  './js/onboard.js',
+  './js/backup-ui.js',
   './data/hotlist.json',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -82,6 +82,7 @@
     if (id === 'breakeven') body.innerHTML = breakHtml();
     if (id === 'search') body.innerHTML = searchHtml();
     bindTool(id);
+    if (window.FlipOnboard) window.FlipOnboard.addToolHelp(id);
     window.scrollTo(0, 0);
   }
 

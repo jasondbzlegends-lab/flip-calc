@@ -34,6 +34,8 @@ jobs:
         run: node tests/hotlist.test.js
       - name: Run card of the day tests
         run: node tests/cotd.test.js
+      - name: Run backup tests
+        run: node tests/backup.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -51,7 +53,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp index.html manifest.webmanifest sw.js .nojekyll _site/
+          cp index.html manifest.webmanifest sw.js CHANGELOG.md .nojekyll _site/
           cp -r css js icons data _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

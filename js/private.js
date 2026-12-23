@@ -90,6 +90,8 @@
     if (!feedKey()) return Promise.resolve();
     showMsg('stockMsg', '');
     showMsg('dealsMsg', '');
+    if (!stockRows.length) $('stockList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+    if (!dealRows.length) $('dealsList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
     return Promise.all([fetchFeed('forsale'), fetchFeed('deals')]).then(function (pair) {
       stockRows = pair[0];
       dealRows = pair[1];
@@ -103,7 +105,11 @@
       var cachedDeals = loadJson(DEALS_STORE, null);
       if (cachedStock) stockRows = cachedStock;
       if (cachedDeals) dealRows = cachedDeals;
+      var savedAt = localStorage.getItem(TIME_STORE);
       var msg = 'Could not load feed, check your key';
+      if ((cachedStock || cachedDeals) && savedAt) {
+        msg = 'Offline, using saved data from ' + new Date(savedAt).toLocaleString('en-AU');
+      }
       showMsg('stockMsg', msg);
       showMsg('dealsMsg', msg);
       renderStock();
@@ -126,7 +132,7 @@
     $('stockDetail').classList.add('hidden');
     $('stockList').classList.remove('hidden');
     if (!rows.length) {
-      $('stockList').innerHTML = '<p class="empty">No cards match.</p>';
+      $('stockList').innerHTML = '<div class="empty-card">' + (feedKey() ? 'No cards match.' : 'Add your key in Settings to load My Stock.') + '</div>';
       return;
     }
     $('stockList').innerHTML = rows.map(function (row, idx) {
@@ -211,7 +217,7 @@
       return String(b.Date || '').localeCompare(String(a.Date || ''));
     });
     if (!rows.length) {
-      $('dealsList').innerHTML = '<p class="empty">No deals today</p>';
+      $('dealsList').innerHTML = '<div class="empty-card">No deals today</div>';
       return;
     }
     $('dealsList').innerHTML = rows.map(function (row, idx) {
