@@ -53,6 +53,19 @@
     </div>
     <p class="hint">If you enter more than one sold price, the middle one is used.</p>
 
+    <label class="field" for="sold30">How many sold in the last 30 days? (from CardLadder)</label>
+    <input id="sold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <div class="seg liq-chips" id="sold30Chips">
+      <button type="button" data-sold="0">0</button>
+      <button type="button" data-sold="1">1-2</button>
+      <button type="button" data-sold="3">3-7</button>
+      <button type="button" data-sold="8">8+</button>
+    </div>
+    <div class="liq-row hidden" id="bidLiqRow">
+      <span class="liq-badge" id="bidLiqBadge"></span>
+    </div>
+    <p class="warn hidden" id="bidDeadWarn">Hard to resell: only buy very cheap</p>
+
     <button type="button" class="toggle" id="flawed" aria-pressed="false">
       <div>
         <span>Damaged or flawed card</span>
@@ -88,6 +101,7 @@
       <div class="stat"><span>Money left after selling fees</span><span class="v" id="netOut">–</span></div>
       <div class="stat"><span>Profit if you win at the max bid</span><span class="v" id="profitMaxOut">–</span></div>
       <div class="stat"><span>Whatnot price that covers your cost</span><span class="v" id="safeStartOut">–</span></div>
+      <div class="stat"><span>Flip multiple in use</span><span class="v" id="bidMultipleOut">–</span></div>
     </div>
 
     <div class="card hidden" id="bidResultCard">
@@ -169,6 +183,19 @@
       </div>
     </div>
 
+    <label class="field" for="showSold30">How many sold in the last 30 days? (from CardLadder)</label>
+    <input id="showSold30" type="number" inputmode="decimal" min="0" step="1" placeholder="optional" autocomplete="off">
+    <div class="seg liq-chips" id="showSold30Chips">
+      <button type="button" data-sold="0">0</button>
+      <button type="button" data-sold="1">1-2</button>
+      <button type="button" data-sold="3">3-7</button>
+      <button type="button" data-sold="8">8+</button>
+    </div>
+    <div class="liq-row hidden" id="showLiqRow">
+      <span class="liq-badge" id="showLiqBadge"></span>
+    </div>
+    <p class="warn hidden" id="showDeadWarn">Hard to resell: only buy very cheap</p>
+
     <button type="button" class="toggle" id="showFlawed" aria-pressed="false">
       <div>
         <span>Damaged or flawed card</span>
@@ -184,6 +211,7 @@
       <div class="stat"><span>Highest cash price with no profit</span><span class="v" id="showBeOut">–</span></div>
       <div class="stat"><span>Sold price used</span><span class="v" id="showCompUsed">–</span></div>
       <div class="stat"><span>Money left after selling fees</span><span class="v" id="showNetOut">–</span></div>
+      <div class="stat"><span>Flip multiple in use</span><span class="v" id="showMultipleOut">–</span></div>
     </div>
 
     <label class="field">Quick offers</label>
@@ -229,6 +257,12 @@
     <input id="chFee" type="number" inputmode="decimal" step="0.1" autocomplete="off">
     <label class="field" for="multiple">Good flip: sold price should be this many times the cost</label>
     <input id="multiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <p class="hint">Used when the 30-day sales field is blank, or when sales are OK or HOT.</p>
+    <label class="field" for="slowAdd">Slow cards: extra multiple added on top</label>
+    <input id="slowAdd" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <p class="hint">Default 0.4, so slow cards need 2.0 times the cost.</p>
+    <label class="field" for="deadMultiple">Dead cards: multiple required</label>
+    <input id="deadMultiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
     <label class="field" for="flawPct">Damaged card discount %</label>
     <input id="flawPct" type="number" inputmode="decimal" step="1" autocomplete="off">
 

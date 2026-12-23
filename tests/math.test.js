@@ -110,4 +110,18 @@ check('Show: ask of A$30 gives profit A$9.80', () => {
   assert.strictEqual(r2(r.ask.profit), 9.80);
 });
 
+check('blank liquidity keeps the normal 1.6 multiple', () => {
+  const r = maxBid();
+  assert.strictEqual(r.multiple, 1.6);
+  assert.strictEqual(r.liquidity, null);
+});
+
+check('SLOW: comp 45 Whatnot target landed 22.50 and max bid about US$11.37', () => {
+  const r = maxBid({ soldLast30: 2 });
+  assert.strictEqual(r.liquidity, 'SLOW');
+  assert.strictEqual(r.multiple, 2);
+  assert.strictEqual(r2(r.targetLanded), 22.50);
+  assert.strictEqual(r2(r.maxBid), 11.37);
+});
+
 console.log('\n' + passed + ' tests passed');

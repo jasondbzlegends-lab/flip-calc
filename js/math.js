@@ -18,6 +18,8 @@
     chShipUsd: 2.72,
     chFeePct: 5,
     goodFlipMultiple: 1.6,
+    slowMultipleAdd: 0.4,
+    deadMultiple: 2.5,
     flawDiscountPct: 25,
     platforms: {
       whatnot: { id: 'whatnot', name: 'Whatnot', feePct: 10.9, fixed: 0.3 },
@@ -102,6 +104,42 @@
     return ship / cards;
   }
 
+  function soldCountFrom(value) {
+    if (value === '' || value == null) return null;
+    var n = num(value, NaN);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return n;
+  }
+
+  function liquidityBand(sold) {
+    var n = soldCountFrom(sold);
+    if (n == null) return null;
+    if (n >= 8) return 'HOT';
+    if (n >= 3) return 'OK';
+    if (n >= 1) return 'SLOW';
+    return 'DEAD';
+  }
+
+  function liquidityLabel(band) {
+    if (band === 'HOT') return 'HOT (sells fast)';
+    if (band === 'OK') return 'OK';
+    if (band === 'SLOW') return 'SLOW';
+    if (band === 'DEAD') return 'DEAD (risky)';
+    return '';
+  }
+
+  function multipleFor(settings, sold) {
+    var base = num(settings && settings.goodFlipMultiple, DEFAULTS.goodFlipMultiple) || 1;
+    var band = liquidityBand(sold);
+    if (band === 'SLOW') {
+      return base + num(settings && settings.slowMultipleAdd, DEFAULTS.slowMultipleAdd);
+    }
+    if (band === 'DEAD') {
+      return num(settings && settings.deadMultiple, DEFAULTS.deadMultiple) || base;
+    }
+    return base;
+  }
+
   /**
    * Max Bid (Card Hobby, USD).
    * input: comps[], flawed, platformId, cardsInOrder, parcelAud, parcelCards, bidUsd?, settings
@@ -111,7 +149,9 @@
     var platform = platformById(settings, input.platformId || 'whatnot');
     var fx = num(input.fx, num(settings.fx, FALLBACK_FX));
     var chFee = 1 + num(settings.chFeePct, DEFAULTS.chFeePct) / 100;
-    var multiple = num(settings.goodFlipMultiple, DEFAULTS.goodFlipMultiple) || 1;
+    var sold = soldCountFrom(input.soldLast30);
+    var band = liquidityBand(sold);
+    var multiple = multipleFor(settings, sold);
     var flawPct = num(settings.flawDiscountPct, DEFAULTS.flawDiscountPct);
     var compUsed = compUsedFrom(input.comps || [], !!input.flawed, flawPct);
     if (compUsed == null) {
@@ -147,6 +187,11 @@
       profitAtMax: profitAtMax,
       landedAtMax: landedAtMax,
       fx: fx,
+      soldLast30: sold,
+      liquidity: band,
+      liquidityLabel: liquidityLabel(band),
+      multiple: multiple,
+      deadWarning: band === 'DEAD' ? 'Hard to resell: only buy very cheap' : '',
       bid: null
     };
 
@@ -183,7 +228,9 @@
   function calcShow(input) {
     var settings = input.settings || DEFAULTS;
     var platform = platformById(settings, input.platformId || 'whatnot');
-    var multiple = num(settings.goodFlipMultiple, DEFAULTS.goodFlipMultiple) || 1;
+    var sold = soldCountFrom(input.soldLast30);
+    var band = liquidityBand(sold);
+    var multiple = multipleFor(settings, sold);
     var flawPct = num(settings.flawDiscountPct, DEFAULTS.flawDiscountPct);
     var compUsed = compUsedFrom(input.comps || [], !!input.flawed, flawPct);
     if (compUsed == null) {
@@ -226,6 +273,11 @@
       maxCashOffer: maxCashOffer,
       dontBuy: dontBuy,
       offers: offers,
+      soldLast30: sold,
+      liquidity: band,
+      liquidityLabel: liquidityLabel(band),
+      multiple: multiple,
+      deadWarning: band === 'DEAD' ? 'Hard to resell: only buy very cheap' : '',
       ask: null
     };
 
@@ -285,6 +337,10 @@
     compUsedFrom: compUsedFrom,
     netFromSale: netFromSale,
     verdictFor: verdictFor,
+    soldCountFrom: soldCountFrom,
+    liquidityBand: liquidityBand,
+    liquidityLabel: liquidityLabel,
+    multipleFor: multipleFor,
     calcMaxBid: calcMaxBid,
     calcShow: calcShow,
     calcSellPrice: calcSellPrice,

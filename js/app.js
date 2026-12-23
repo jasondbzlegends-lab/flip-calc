@@ -35,6 +35,8 @@
       chShipUsd: d.chShipUsd,
       chFeePct: d.chFeePct,
       goodFlipMultiple: d.goodFlipMultiple,
+      slowMultipleAdd: d.slowMultipleAdd,
+      deadMultiple: d.deadMultiple,
       flawDiscountPct: d.flawDiscountPct,
       platforms: d.platforms
     };
@@ -88,7 +90,9 @@
       showComp1: $('showComp1').value,
       showComp2: $('showComp2').value,
       showComp3: $('showComp3').value,
-      askAud: $('askAud').value
+      askAud: $('askAud').value,
+      sold30: $('sold30').value,
+      showSold30: $('showSold30').value
     });
   }
 
@@ -154,6 +158,8 @@
       chShipUsd: Number(settings.chShipUsd),
       chFeePct: Number(settings.chFeePct),
       goodFlipMultiple: Number(settings.goodFlipMultiple),
+      slowMultipleAdd: Number(settings.slowMultipleAdd),
+      deadMultiple: Number(settings.deadMultiple),
       flawDiscountPct: Number(settings.flawDiscountPct),
       platforms: settings.platforms
     };
@@ -219,6 +225,8 @@
     $('chShip').value = settings.chShipUsd;
     $('chFee').value = settings.chFeePct;
     $('multiple').value = settings.goodFlipMultiple;
+    $('slowAdd').value = settings.slowMultipleAdd;
+    $('deadMultiple').value = settings.deadMultiple;
     $('flawPct').value = settings.flawDiscountPct;
     $('fxManual').value = settings.fxMode === 'manual' ? settings.fxManual : '';
     $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
@@ -241,6 +249,8 @@
     if (form.showComp2 != null) $('showComp2').value = form.showComp2;
     if (form.showComp3 != null) $('showComp3').value = form.showComp3;
     if (form.askAud != null) $('askAud').value = form.askAud;
+    if (form.sold30 != null) $('sold30').value = form.sold30;
+    if (form.showSold30 != null) $('showSold30').value = form.showSold30;
     setToggle($('flawed'), flawed);
     setToggle($('showFlawed'), showFlawed);
     document.querySelectorAll('#whoSeg button').forEach(function (b) {
@@ -250,6 +260,38 @@
 
   function setToggle(btn, on) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function chipValueFor(sold) {
+    var band = M.liquidityBand(sold);
+    if (band === 'DEAD') return '0';
+    if (band === 'SLOW') return '1';
+    if (band === 'OK') return '3';
+    if (band === 'HOT') return '8';
+    return '';
+  }
+
+  function renderLiquidity(soldId, chipsId, rowId, badgeId, warnId, result) {
+    var sold = $(soldId).value;
+    var selected = chipValueFor(sold);
+    document.querySelectorAll('#' + chipsId + ' button').forEach(function (btn) {
+      btn.classList.toggle('on', btn.dataset.sold === selected);
+    });
+    var row = $(rowId);
+    var badge = $(badgeId);
+    var warn = $(warnId);
+    var band = (result && result.liquidity) || M.liquidityBand(sold);
+    if (!band) {
+      row.classList.add('hidden');
+      warn.classList.add('hidden');
+      badge.textContent = '';
+      badge.className = 'liq-badge';
+      return;
+    }
+    row.classList.remove('hidden');
+    badge.textContent = M.liquidityLabel(band);
+    badge.className = 'liq-badge ' + band.toLowerCase();
+    warn.classList.toggle('hidden', band !== 'DEAD');
   }
 
   function calcBid() {
@@ -262,6 +304,7 @@
       parcelAud: $('parcelAud').value,
       parcelCards: $('parcelCards').value,
       bidUsd: $('yourBid').value,
+      soldLast30: $('sold30').value,
       fx: currentFx(),
       settings: mathSettings()
     });
@@ -271,10 +314,11 @@
       setHeroState(hero, '');
       $('maxBidOut').textContent = '–';
       $('bidVerdictLine').textContent = 'Enter a CardLadder sold price';
-      ['beBidOut', 'compUsedOut', 'netOut', 'profitMaxOut', 'safeStartOut'].forEach(function (id) {
+      ['beBidOut', 'compUsedOut', 'netOut', 'profitMaxOut', 'safeStartOut', 'bidMultipleOut'].forEach(function (id) {
         $(id).textContent = '–';
       });
       $('bidResultCard').classList.add('hidden');
+      renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
       return;
     }
 
@@ -293,6 +337,10 @@
       setHeroState(hero, 'dont');
       $('maxBidOut').textContent = "Don't buy";
       $('bidVerdictLine').textContent = "Don't buy: the sale would not cover the costs";
+    } else if (result.liquidity === 'DEAD') {
+      setHeroState(hero, 'thin');
+      $('maxBidOut').textContent = moneyUsd(result.maxBid);
+      $('bidVerdictLine').textContent = 'Hard to resell: only buy very cheap. Bid up to ' + moneyUsd(result.maxBid);
     } else {
       setHeroState(hero, '');
       $('maxBidOut').textContent = moneyUsd(result.maxBid);
@@ -304,6 +352,8 @@
     $('netOut').textContent = moneyAud(result.net);
     $('profitMaxOut').textContent = result.dontBuy ? '–' : moneyAud(result.profitAtMax);
     $('safeStartOut').textContent = result.whatnotSafeStart != null ? 'A$' + result.whatnotSafeStart : '–';
+    $('bidMultipleOut').textContent = String(result.multiple);
+    renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
 
     if (result.bid) {
       $('bidResultCard').classList.remove('hidden');
@@ -348,6 +398,7 @@
       flawed: showFlawed,
       platformId: showPlatform,
       askAud: $('askAud').value,
+      soldLast30: $('showSold30').value,
       settings: mathSettings()
     });
     var hero = $('showHero');
@@ -358,8 +409,10 @@
       $('showBeOut').textContent = '–';
       $('showCompUsed').textContent = '–';
       $('showNetOut').textContent = '–';
+      $('showMultipleOut').textContent = '–';
       $('offerRows').innerHTML = '<p class="hint">Enter a CardLadder sold price.</p>';
       $('askCard').classList.add('hidden');
+      renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
       return;
     }
 
@@ -378,6 +431,10 @@
       setHeroState(hero, 'dont');
       $('maxCashOut').textContent = "Don't buy";
       $('showVerdictLine').textContent = "Don't buy: the sale would not cover the fees";
+    } else if (result.liquidity === 'DEAD') {
+      setHeroState(hero, 'thin');
+      $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
+      $('showVerdictLine').textContent = 'Hard to resell: only buy very cheap. Offer up to ' + moneyAud(result.maxCashOffer);
     } else {
       setHeroState(hero, '');
       $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
@@ -387,6 +444,8 @@
     $('showBeOut').textContent = moneyAud(result.breakEvenCash);
     $('showCompUsed').textContent = moneyAud(result.compUsed);
     $('showNetOut').textContent = moneyAud(result.net);
+    $('showMultipleOut').textContent = String(result.multiple);
+    renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
     $('offerRows').innerHTML = result.offers.map(function (row) {
       return '<div class="offer-row">' +
         '<div class="pct">' + Math.round(row.pct * 100) + '%</div>' +
@@ -502,6 +561,7 @@
         parcelAud: $('parcelAud').value,
         parcelCards: $('parcelCards').value,
         yourBid: $('yourBid').value,
+        soldLast30: $('sold30').value,
         fx: currentFx()
       },
       results: {
@@ -533,6 +593,7 @@
       $('showComp2').value = '';
       $('showComp3').value = '';
       $('askAud').value = '';
+      $('showSold30').value = '';
       showFlawed = false;
       showPlatform = 'whatnot';
       setToggle($('showFlawed'), false);
@@ -551,6 +612,7 @@
     $('comp2').value = '';
     $('comp3').value = '';
     $('yourBid').value = '';
+    $('sold30').value = '';
     $('cardName').value = '';
     $('cardsInOrder').value = '1';
     $('parcelCards').value = '1';
@@ -600,14 +662,26 @@
       b.addEventListener('click', function () { setTab(b.dataset.tab); });
     });
 
-    ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'cardName'].forEach(function (id) {
+    ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'cardName', 'sold30'].forEach(function (id) {
       $(id).addEventListener('input', calcBid);
+    });
+    document.querySelectorAll('#sold30Chips button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('sold30').value = btn.dataset.sold;
+        calcBid();
+      });
     });
     ['paidAud', 'targetProfit', 'targetRoi'].forEach(function (id) {
       $(id).addEventListener('input', calcSell);
     });
-    ['showComp1', 'showComp2', 'showComp3', 'askAud'].forEach(function (id) {
+    ['showComp1', 'showComp2', 'showComp3', 'askAud', 'showSold30'].forEach(function (id) {
       $(id).addEventListener('input', calcShow);
+    });
+    document.querySelectorAll('#showSold30Chips button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        $('showSold30').value = btn.dataset.sold;
+        calcShow();
+      });
     });
 
     $('flawed').addEventListener('click', function () {
@@ -639,11 +713,14 @@
       $('firstTip').classList.add('hidden');
     });
 
-    ['chShip', 'chFee', 'multiple', 'flawPct'].forEach(function (id) {
+    ['chShip', 'chFee', 'multiple', 'slowAdd', 'deadMultiple', 'flawPct'].forEach(function (id) {
       $(id).addEventListener('input', function () {
         settings.chShipUsd = parseFloat($('chShip').value) || 0;
         settings.chFeePct = parseFloat($('chFee').value) || 0;
         settings.goodFlipMultiple = parseFloat($('multiple').value) || 1;
+        settings.slowMultipleAdd = parseFloat($('slowAdd').value);
+        if (!Number.isFinite(settings.slowMultipleAdd)) settings.slowMultipleAdd = 0.4;
+        settings.deadMultiple = parseFloat($('deadMultiple').value) || 2.5;
         settings.flawDiscountPct = parseFloat($('flawPct').value) || 0;
         $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
         persistSettings();
