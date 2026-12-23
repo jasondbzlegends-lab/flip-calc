@@ -20,7 +20,7 @@
     var choice = theme || current();
     document.documentElement.setAttribute('data-theme', choice);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolved(choice) === 'light' ? '#f3f6f4' : '#05070b');
+    if (meta) meta.setAttribute('content', resolved(choice) === 'light' ? '#f4f7f6' : '#07141c');
   }
 
   function set(theme) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05070b">
+  <meta name="theme-color" content="#07141c">
   <script>
     (function () {
       try {
@@ -17,10 +17,10 @@
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Flip Calc">
+  <meta name="apple-mobile-web-app-title" content="FlipCalc">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Work out a Card Hobby max bid, a cash offer at a card show, and an Australian resale price.">
-  <title>Flip Calculator</title>
+  <title>FlipCalc</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -30,16 +30,15 @@
 <body>
   <header class="app-header">
     <div class="brand">
-      <h1>Flip Calculator</h1>
-      <p id="fxLine">Dollar rate loading…</p>
+      <img class="brand-mark" src="icons/icon.svg" width="40" height="40" alt="">
+      <div>
+        <h1>Flip<span>Calc</span></h1>
+        <p id="fxLine">Dollar rate loading…</p>
+      </div>
     </div>
     <button type="button" class="clear-btn" id="clearBtn">Clear</button>
   </header>
 
-  <div class="tip hidden" id="firstTip">
-    <p>Type the sold price. The big number updates as you type.</p>
-    <button type="button" class="tip-ok" id="tipOk">Got it</button>
-  </div>
   <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
   <div class="share-banner hidden" id="shareBanner">Shared calc - edit anything</div>
   <aside class="cotd hidden" id="cotdBanner">
@@ -348,7 +347,19 @@
     <p class="hint hidden" id="feedKeyHint"></p>
     <p class="hint">Stays on this phone. Without it, My Stock and Deals stay hidden.</p>
     <button type="button" class="btn secondary" id="removeFeedKey">Remove key</button>
+    <button type="button" class="btn secondary" id="howItWorks">How it works</button>
+    <label class="field">Backup</label>
+    <button type="button" class="btn secondary" id="exportBackup">Export backup</button>
+    <label class="field" for="importBackup">Import backup</label>
+    <input id="importBackup" type="file" accept="application/json,.json">
+    <p class="hint hidden" id="backupMsg"></p>
+    <div class="hidden" id="backupConfirm">
+      <p class="hint">Restore this backup? It replaces the data on this phone.</p>
+      <button type="button" class="btn" id="backupConfirmYes">Restore backup</button>
+      <button type="button" class="btn secondary" id="backupConfirmNo">Cancel</button>
+    </div>
     <button type="button" class="btn secondary" id="resetSettings">Reset settings to defaults</button>
+    <p class="note" id="appVersion">FlipCalc</p>
     <p class="note">After the first load, the calculator works offline with the last saved dollar rate.</p>
   </section>
 
@@ -379,7 +390,7 @@
       <button type="button" class="chip" data-stock-sort="mv">Market value</button>
     </div>
     <p class="hint hidden" id="stockMsg"></p>
-    <div id="stockList"></div>
+    <div id="stockList"><div class="skeleton"></div><div class="skeleton"></div></div>
     <div id="stockDetail" class="hidden"></div>
   </section>
 
@@ -390,7 +401,7 @@
     </div>
     <button type="button" class="btn secondary" id="dealsRefresh">Refresh</button>
     <p class="hint hidden" id="dealsMsg"></p>
-    <div id="dealsList"></div>
+    <div id="dealsList"><div class="skeleton"></div><div class="skeleton"></div></div>
   </section>
 
   <section class="panel" id="panel-hot" data-panel="hot">
@@ -405,7 +416,7 @@
       <button type="button" class="chip" data-hot-filter="HOLD">Hold</button>
       <button type="button" class="chip" data-hot-filter="DARK">Dark horses</button>
     </div>
-    <div id="hotList"></div>
+    <div id="hotList"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
     <p class="note" id="hotFootnote"></p>
   </section>
 
@@ -425,6 +436,26 @@
   </div>
   <button type="button" class="nav-pill hidden" id="navPill" aria-label="Show tab bar"></button>
 
+  <div class="help-pop hidden" id="helpPop" role="status"></div>
+  <div class="sheet hidden" id="walkthrough" role="dialog" aria-modal="true" aria-labelledby="walkTitle">
+    <div class="sheet-card">
+      <h2 id="walkTitle">Max Bid</h2>
+      <p id="walkBody"></p>
+      <div class="walk-dots" id="walkDots"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" id="walkSkip">Skip</button>
+        <button type="button" class="btn" id="walkNext">Next</button>
+      </div>
+    </div>
+  </div>
+  <div class="sheet hidden" id="whatsNew" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+    <div class="sheet-card">
+      <h2 id="newsTitle">What’s new</h2>
+      <div id="newsBody"></div>
+      <button type="button" class="btn" id="newsClose">Done</button>
+    </div>
+  </div>
+
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/feed.js"></script>
@@ -436,5 +467,9 @@
   <script src="js/hotlist.js"></script>
   <script src="js/cotd.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/changelog.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/onboard.js"></script>
+  <script src="js/backup-ui.js"></script>
 </body>
 </html>
