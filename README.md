@@ -30,3 +30,5 @@ node tests/math.test.js
 ## GitHub Pages
 
 The workflow deploys on push to `main`. If the site is not live yet, the repo owner should open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+
+Live site: https://jasondbzlegends-lab.github.io/flip-calc/
