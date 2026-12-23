@@ -309,7 +309,8 @@
     <label class="field">Selling fees</label>
     <div id="feeBody"></div>
     <label class="field" for="feedKey">Private feed key</label>
-    <input id="feedKey" class="text-input" type="text" placeholder="Paste the sheet ID" autocomplete="off">
+    <input id="feedKey" class="text-input" type="text" placeholder="Paste the 32-character gist key" autocomplete="off">
+    <p class="hint hidden" id="feedKeyHint"></p>
     <p class="hint">Stays on this phone. Without it, My Stock and Deals stay hidden.</p>
     <button type="button" class="btn secondary" id="removeFeedKey">Remove key</button>
     <button type="button" class="btn secondary" id="resetSettings">Reset settings to defaults</button>
@@ -360,13 +361,14 @@
   <section class="panel" id="panel-hot" data-panel="hot">
     <div class="hero slim">
       <div class="kicker">Hot List</div>
-      <div class="verdict-line" id="hotUpdated">Updated 24 Dec 2026</div>
+      <div class="verdict-line" id="hotUpdated">Hot List</div>
     </div>
     <div class="seg hot-filters">
       <button type="button" class="chip on" data-hot-filter="ALL">All</button>
       <button type="button" class="chip" data-hot-filter="FLIP">Flip now</button>
       <button type="button" class="chip" data-hot-filter="DIP">Dip buy</button>
       <button type="button" class="chip" data-hot-filter="HOLD">Hold</button>
+      <button type="button" class="chip" data-hot-filter="DARK">Dark horses</button>
     </div>
     <div id="hotList"></div>
     <p class="note" id="hotFootnote"></p>

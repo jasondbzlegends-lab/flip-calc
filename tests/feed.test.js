@@ -28,13 +28,20 @@ check('HTML login pages are detected', () => {
   assert.strictEqual(F.looksLikeHtml('Card,Player\nNoir,Sample\n'), false);
 });
 
-check('feed key rejects junk and builds no hardcoded id', () => {
+check('feed key accepts a 32-character gist id and ignores a sheet id', () => {
   assert.strictEqual(F.cleanKey('short'), '');
   assert.strictEqual(F.cleanKey('abc<script>'), '');
-  const key = 'A'.repeat(24);
-  assert.strictEqual(F.cleanKey(key), key);
-  assert.ok(F.feedUrl(key, 'ForSale').includes('/spreadsheets/d/' + key + '/'));
-  assert.ok(F.feedUrl(key, 'Deals').includes('sheet=Deals'));
+  const sheetId = 'A'.repeat(44);
+  assert.strictEqual(F.cleanKey(sheetId), '');
+  assert.strictEqual(F.isLegacySheetKey(sheetId), true);
+  const key = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  assert.strictEqual(F.cleanKey(key.toUpperCase()), key);
+  const stock = F.feedUrl(key, 'forsale', '123');
+  const deals = F.feedUrl(key, 'deals', '123');
+  assert.ok(stock.includes('/gist.githubusercontent.com/jasondbzlegends-lab/' + key + '/raw/forsale.csv?t=123'));
+  assert.ok(deals.includes('/raw/deals.csv?t=123'));
+  assert.ok(!stock.includes('docs.google.com'));
+  assert.ok(!stock.includes('gviz'));
 });
 
 check('haggle helper accepts, counters, or declines', () => {

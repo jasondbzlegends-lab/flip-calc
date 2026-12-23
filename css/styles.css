@@ -532,16 +532,19 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
 .chip-under { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: #7a242c; font-size: 12px; font-weight: 800; }
 .deal-card a { color: #9cc0ff; font-weight: 800; }
 .hot-filters { margin: 10px 0; }
-.hot-filters .chip { flex: 1 1 calc(25% - 8px); font-size: 13px; }
+.hot-filters .chip { flex: 1 1 calc(33% - 8px); font-size: 13px; }
 .hot-card { margin-top: 8px; border-radius: 14px; background: #121821; overflow: hidden; }
 .hot-summary { width: 100%; border: 0; background: transparent; color: #fff; text-align: left; padding: 12px; }
 .hot-top { display: flex; gap: 8px; align-items: baseline; }
 .hot-rank { font-weight: 800; color: #d5deea; }
-.hot-chips { display: flex; gap: 6px; margin: 6px 0; }
+.hot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .hot-tag, .hot-liq { border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
 .tag-flip { background: #146b42; }
 .tag-dip { background: #1c3d68; }
 .tag-hold { background: #3a465c; }
+.tag-dark { background: #5b2d82; }
+.tag-new { background: #7a4b12; }
+.hot-trend { font-weight: 800; color: #d5deea; }
 .hot-liq { background: #2a3344; }
 .hot-buy { margin-top: 6px; font-size: 22px; font-weight: 800; color: var(--mint); }
 .hot-detail { padding: 0 12px 12px; }

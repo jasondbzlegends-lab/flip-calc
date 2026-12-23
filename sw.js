@@ -1,5 +1,5 @@
 /* Flip Calculator service worker — cache the whole app for card-show use. */
-const CACHE = 'flip-calc-v14';
+const CACHE = 'flip-calc-v16';
 const PRECACHE = [
   './',
   './index.html',
@@ -47,6 +47,20 @@ self.addEventListener('fetch', (event) => {
         status: 503,
         headers: { 'Content-Type': 'application/json' }
       }))
+    );
+    return;
+  }
+
+  if (url.hostname === 'gist.githubusercontent.com') {
+    const cacheKey = url.origin + url.pathname;
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(cacheKey, copy));
+        }
+        return res;
+      }).catch(() => caches.match(cacheKey))
     );
     return;
   }

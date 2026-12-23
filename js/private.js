@@ -21,8 +21,19 @@
     }
   }
 
+  function storedKey() {
+    return localStorage.getItem(KEY_STORE) || '';
+  }
+
   function feedKey() {
-    return F.cleanKey(localStorage.getItem(KEY_STORE) || '');
+    return F.cleanKey(storedKey());
+  }
+
+  function dropLegacyKey() {
+    var raw = storedKey();
+    if (!raw || F.cleanKey(raw)) return false;
+    localStorage.removeItem(KEY_STORE);
+    return true;
   }
 
   function settings() {
@@ -63,12 +74,12 @@
     el.classList.toggle('hidden', !text);
   }
 
-  function fetchSheet(sheet) {
+  function fetchFeed(name) {
     var key = feedKey();
-    return fetch(F.feedUrl(key, sheet), { cache: 'no-store' }).then(function (res) {
+    return fetch(F.feedUrl(key, name), { cache: 'no-store' }).then(function (res) {
       return res.text().then(function (text) {
         if (!res.ok || F.looksLikeHtml(text)) {
-          throw new Error('Feed not shared yet: set the sheet to Anyone with the link → Viewer');
+          throw new Error('Could not load feed, check your key');
         }
         return F.rowsToObjects(F.parseCsv(text));
       });
@@ -79,7 +90,7 @@
     if (!feedKey()) return Promise.resolve();
     showMsg('stockMsg', '');
     showMsg('dealsMsg', '');
-    return Promise.all([fetchSheet('ForSale'), fetchSheet('Deals')]).then(function (pair) {
+    return Promise.all([fetchFeed('forsale'), fetchFeed('deals')]).then(function (pair) {
       stockRows = pair[0];
       dealRows = pair[1];
       localStorage.setItem(STOCK_STORE, JSON.stringify(stockRows));
@@ -92,8 +103,7 @@
       var cachedDeals = loadJson(DEALS_STORE, null);
       if (cachedStock) stockRows = cachedStock;
       if (cachedDeals) dealRows = cachedDeals;
-      var msg = (err && err.message) || 'Could not refresh. Showing the last saved copy.';
-      if (cachedStock || cachedDeals) msg = 'Could not refresh. Showing the last saved copy.';
+      var msg = 'Could not load feed, check your key';
       showMsg('stockMsg', msg);
       showMsg('dealsMsg', msg);
       renderStock();
@@ -250,11 +260,13 @@
   }
 
   function applyKeyFromField() {
-    var key = F.cleanKey($('feedKey').value);
+    var raw = $('feedKey').value;
+    var key = F.cleanKey(raw);
     if (!key) {
-      showMsg('stockMsg', '');
+      if (String(raw || '').trim()) showMsg('feedKeyHint', 'Enter the 32-character gist key.');
       return;
     }
+    showMsg('feedKeyHint', '');
     localStorage.setItem(KEY_STORE, key);
     setPrivateVisible(true);
     refreshFeeds();
@@ -273,7 +285,9 @@
     if (settingsTab) settingsTab.click();
   }
 
+  var legacy = dropLegacyKey();
   $('feedKey').value = feedKey();
+  if (legacy) showMsg('feedKeyHint', 'Enter the new gist key.');
   $('feedKey').addEventListener('change', applyKeyFromField);
   $('removeFeedKey').addEventListener('click', removeKey);
   $('stockRefresh').addEventListener('click', refreshFeeds);

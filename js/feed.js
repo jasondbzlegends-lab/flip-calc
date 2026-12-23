@@ -1,5 +1,5 @@
 /**
- * Private sheet helpers. No sheet ID lives in this file.
+ * Private feed helpers. No gist ID lives in this file.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -70,14 +70,25 @@
   }
 
   function cleanKey(value) {
-    var key = String(value || '').trim();
-    if (!/^[A-Za-z0-9_-]{20,}$/.test(key)) return '';
+    var key = String(value || '').trim().toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(key)) return '';
     return key;
   }
 
-  function feedUrl(key, sheet) {
-    return 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(key) +
-      '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(sheet);
+  function isLegacySheetKey(value) {
+    return /^[A-Za-z0-9_-]{44}$/.test(String(value || '').trim());
+  }
+
+  function feedFile(name) {
+    var text = String(name || '').toLowerCase();
+    if (text.indexOf('deal') !== -1) return 'deals.csv';
+    return 'forsale.csv';
+  }
+
+  function feedUrl(key, name, bust) {
+    var stamp = bust == null ? Date.now() : bust;
+    return 'https://gist.githubusercontent.com/jasondbzlegends-lab/' + encodeURIComponent(key) +
+      '/raw/' + feedFile(name) + '?t=' + encodeURIComponent(stamp);
   }
 
   function num(value) {
@@ -108,6 +119,7 @@
     rowsToObjects: rowsToObjects,
     looksLikeHtml: looksLikeHtml,
     cleanKey: cleanKey,
+    isLegacySheetKey: isLegacySheetKey,
     feedUrl: feedUrl,
     num: num,
     haggleVerdict: haggleVerdict,
