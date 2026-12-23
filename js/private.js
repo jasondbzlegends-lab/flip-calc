@@ -1,0 +1,300 @@
+(function () {
+  'use strict';
+
+  var F = window.FlipFeed;
+  var M = window.FlipMath;
+  var KEY_STORE = 'fc_feed_key';
+  var STOCK_STORE = 'fc_feed_stock';
+  var DEALS_STORE = 'fc_feed_deals';
+  var TIME_STORE = 'fc_feed_updated';
+  var $ = function (id) { return document.getElementById(id); };
+  var stockSort = 'player';
+  var stockRows = [];
+  var dealRows = [];
+
+  function loadJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function feedKey() {
+    return F.cleanKey(localStorage.getItem(KEY_STORE) || '');
+  }
+
+  function settings() {
+    var saved = loadJson('fc_settings', {}) || {};
+    var base = M.cloneDefaults();
+    base.fx = Number(saved.fxMode === 'manual' ? saved.fxManual : saved.fxLast) || M.FALLBACK_FX;
+    base.platforms = Object.assign(base.platforms, saved.platforms || {});
+    return base;
+  }
+
+  function aud(x) {
+    var n = M.round2(x);
+    return 'A$' + n.toFixed(2);
+  }
+
+  function usdAud(usd) {
+    var n = M.round2(usd);
+    var fx = settings().fx;
+    return 'US$' + n.toFixed(2) + ' (≈ ' + aud(M.usdToAud(n, fx)) + ')';
+  }
+
+  function setPrivateVisible(on) {
+    document.querySelectorAll('.private-tab').forEach(function (btn) {
+      btn.classList.toggle('hidden', !on);
+    });
+    document.querySelector('.nav').classList.toggle('with-private', on);
+  }
+
+  function updatedLabel() {
+    var t = localStorage.getItem(TIME_STORE);
+    if (!t) return 'Not loaded yet';
+    return 'Updated ' + new Date(t).toLocaleString('en-AU');
+  }
+
+  function showMsg(id, text) {
+    var el = $(id);
+    el.textContent = text || '';
+    el.classList.toggle('hidden', !text);
+  }
+
+  function fetchSheet(sheet) {
+    var key = feedKey();
+    return fetch(F.feedUrl(key, sheet), { cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (text) {
+        if (!res.ok || F.looksLikeHtml(text)) {
+          throw new Error('Feed not shared yet: set the sheet to Anyone with the link → Viewer');
+        }
+        return F.rowsToObjects(F.parseCsv(text));
+      });
+    });
+  }
+
+  function refreshFeeds() {
+    if (!feedKey()) return Promise.resolve();
+    showMsg('stockMsg', '');
+    showMsg('dealsMsg', '');
+    return Promise.all([fetchSheet('ForSale'), fetchSheet('Deals')]).then(function (pair) {
+      stockRows = pair[0];
+      dealRows = pair[1];
+      localStorage.setItem(STOCK_STORE, JSON.stringify(stockRows));
+      localStorage.setItem(DEALS_STORE, JSON.stringify(dealRows));
+      localStorage.setItem(TIME_STORE, new Date().toISOString());
+      renderStock();
+      renderDeals();
+    }).catch(function (err) {
+      var cachedStock = loadJson(STOCK_STORE, null);
+      var cachedDeals = loadJson(DEALS_STORE, null);
+      if (cachedStock) stockRows = cachedStock;
+      if (cachedDeals) dealRows = cachedDeals;
+      var msg = (err && err.message) || 'Could not refresh. Showing the last saved copy.';
+      if (cachedStock || cachedDeals) msg = 'Could not refresh. Showing the last saved copy.';
+      showMsg('stockMsg', msg);
+      showMsg('dealsMsg', msg);
+      renderStock();
+      renderDeals();
+    });
+  }
+
+  function renderStock() {
+    $('stockUpdated').textContent = updatedLabel();
+    var q = ($('stockSearch').value || '').trim().toLowerCase();
+    var rows = stockRows.filter(function (row) {
+      if (!q) return true;
+      return String(row.Player || '').toLowerCase().indexOf(q) !== -1 ||
+        String(row.Card || '').toLowerCase().indexOf(q) !== -1;
+    });
+    rows.sort(function (a, b) {
+      if (stockSort === 'mv') return (F.num(b.MV_AUD) || 0) - (F.num(a.MV_AUD) || 0);
+      return String(a.Player || '').localeCompare(String(b.Player || ''));
+    });
+    $('stockDetail').classList.add('hidden');
+    $('stockList').classList.remove('hidden');
+    if (!rows.length) {
+      $('stockList').innerHTML = '<p class="empty">No cards match.</p>';
+      return;
+    }
+    $('stockList').innerHTML = rows.map(function (row, idx) {
+      var flags = F.notesFlags(row.Notes);
+      var prices = flags.unverified
+        ? '<div class="stock-meta">No MV, check comps</div>'
+        : '<div class="price-row"><span class="price-ask">' + aud(F.num(row.Ask_AUD) || 0) +
+          '</span><span class="price-haggle">' + aud(F.num(row.HaggleTo_AUD) || 0) +
+          '</span><span class="price-floor">' + aud(F.num(row.Floor_AUD) || 0) + '</span></div>';
+      return '<button type="button" class="stock-row' + (flags.unverified ? ' unverified' : '') + '" data-stock="' + idx + '">' +
+        '<div class="stock-name">' + escapeHtml(row.Card || row.Player || 'Card') + '</div>' +
+        '<div class="stock-meta">' + escapeHtml(row.Player || '') + ' · ' + escapeHtml(row.Location || '') + '</div>' +
+        prices +
+        (flags.underCost ? '<span class="chip-under">under cost</span>' : '') +
+        '</button>';
+    }).join('');
+    $('stockList').querySelectorAll('[data-stock]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openStock(rows[Number(btn.dataset.stock)]); });
+    });
+  }
+
+  function openStock(row) {
+    var flags = F.notesFlags(row.Notes);
+    $('stockList').classList.add('hidden');
+    var detail = $('stockDetail');
+    detail.classList.remove('hidden');
+    detail.innerHTML = '<button type="button" class="text-btn" id="stockBack">Back to stock</button>' +
+      '<div class="stock-name">' + escapeHtml(row.Card || '') + '</div>' +
+      '<div class="stock-meta">' + escapeHtml([row.Player, row.YearSet || row['Year/Set'], row.Grade, row.Location].filter(Boolean).join(' · ')) + '</div>' +
+      (flags.unverified ? '<p class="hint">No MV, check comps</p>' :
+        '<div class="price-row"><span class="price-ask">Ask ' + aud(F.num(row.Ask_AUD) || 0) +
+        '</span><span class="price-haggle">Haggle ' + aud(F.num(row.HaggleTo_AUD) || 0) +
+        '</span><span class="price-floor">Floor ' + aud(F.num(row.Floor_AUD) || 0) + '</span></div>' +
+        '<label class="field" for="haggleOffer">Buyer offer (AUD)</label>' +
+        '<input id="haggleOffer" type="number" inputmode="decimal">' +
+        '<label class="field" for="hagglePlat">Sell on</label>' +
+        '<select id="hagglePlat"><option value="cardshow">Card show</option><option value="facebook">Facebook</option><option value="whatnot">Whatnot</option><option value="ebay">eBay</option><option value="paypal">PayPal</option></select>' +
+        '<div id="haggleOut" class="tool-out"></div>') +
+      (row.Notes ? '<p class="hint">' + escapeHtml(row.Notes) + '</p>' : '');
+    $('stockBack').addEventListener('click', function () {
+      detail.classList.add('hidden');
+      $('stockList').classList.remove('hidden');
+    });
+    if (!flags.unverified) {
+      $('haggleOffer').addEventListener('input', function () { renderHaggle(row); });
+      $('hagglePlat').addEventListener('change', function () { renderHaggle(row); });
+    }
+  }
+
+  function renderHaggle(row) {
+    var offer = F.num($('haggleOffer').value);
+    var result = F.haggleVerdict(offer, row.Floor_AUD, row.HaggleTo_AUD);
+    if (!result) {
+      $('haggleOut').innerHTML = '';
+      return;
+    }
+    var platform = M.platformById(settings(), $('hagglePlat').value || 'cardshow');
+    var price = result.verdict === 'COUNTER' ? result.counter : offer;
+    var net = M.netFromSale(price, platform);
+    $('haggleOut').innerHTML = '<div class="big">' + result.verdict + '</div>' +
+      (result.counter != null ? '<div class="hero-sub">Counter at ' + aud(result.counter) + '</div>' : '') +
+      '<div class="stat"><span>Net after fees</span><span class="v">' + aud(net) + '</span></div>';
+  }
+
+  function platformIdFromName(name) {
+    var text = String(name || '').toLowerCase();
+    if (text.indexOf('ebay') !== -1) return 'ebay';
+    if (text.indexOf('face') !== -1) return 'facebook';
+    if (text.indexOf('paypal') !== -1) return 'paypal';
+    if (text.indexOf('show') !== -1) return 'cardshow';
+    return 'whatnot';
+  }
+
+  function renderDeals() {
+    $('dealsUpdated').textContent = updatedLabel();
+    var rows = dealRows.slice().sort(function (a, b) {
+      return String(b.Date || '').localeCompare(String(a.Date || ''));
+    });
+    if (!rows.length) {
+      $('dealsList').innerHTML = '<p class="empty">No deals today</p>';
+      return;
+    }
+    $('dealsList').innerHTML = rows.map(function (row, idx) {
+      var current = F.num(row.Current_USD);
+      var maxBid = F.num(row.MaxBid_USD);
+      var link = String(row.Link || '');
+      var safeLink = /^https?:\/\//i.test(link) ? link : '';
+      return '<article class="deal-card">' +
+        '<div class="stock-name">' + escapeHtml(row.Card || row.Player || 'Deal') + '</div>' +
+        '<div class="stock-meta">' + escapeHtml(row.Date || '') + ' · ' + escapeHtml(row.Platform || '') +
+        (row.Ends_AEDT ? ' · ends ' + escapeHtml(row.Ends_AEDT) : '') + '</div>' +
+        '<div class="stock-meta">Now ' + (current == null ? '–' : usdAud(current)) +
+        ' · max ' + (maxBid == null ? '–' : usdAud(maxBid)) + '</div>' +
+        '<div class="stock-meta">Comp ' + (F.num(row.Comp_AUD) == null ? '–' : aud(F.num(row.Comp_AUD))) +
+        (row.Comp_Date ? ' · ' + escapeHtml(row.Comp_Date) : '') +
+        (row.Comp_Grade ? ' · ' + escapeHtml(row.Comp_Grade) : '') + '</div>' +
+        (row.Verdict ? '<div class="stock-meta">' + escapeHtml(row.Verdict) + '</div>' : '') +
+        (safeLink ? '<a href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener">Open</a> ' : '') +
+        '<button type="button" class="btn secondary" data-calc="' + idx + '">Calc</button>' +
+        '</article>';
+    }).join('');
+    $('dealsList').querySelectorAll('[data-calc]').forEach(function (btn) {
+      btn.addEventListener('click', function () { prefillCalc(rows[Number(btn.dataset.calc)]); });
+    });
+  }
+
+  function prefillCalc(row) {
+    var comp = F.num(row.Comp_AUD);
+    var name = row.Card || row.Player || '';
+    var bidTab = document.querySelector('[data-tab="bid"]');
+    if (bidTab) bidTab.click();
+    var comp1 = document.getElementById('comp1');
+    if (comp1 && comp != null) {
+      comp1.value = String(comp);
+      comp1.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    var nameField = document.getElementById('bidCardName');
+    if (nameField) {
+      nameField.value = name;
+      nameField.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    var plat = platformIdFromName(row.Platform);
+    var platBtn = document.querySelector('#bidPlat [data-p="' + plat + '"]');
+    if (platBtn) platBtn.click();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function applyKeyFromField() {
+    var key = F.cleanKey($('feedKey').value);
+    if (!key) {
+      showMsg('stockMsg', '');
+      return;
+    }
+    localStorage.setItem(KEY_STORE, key);
+    setPrivateVisible(true);
+    refreshFeeds();
+  }
+
+  function removeKey() {
+    localStorage.removeItem(KEY_STORE);
+    localStorage.removeItem(STOCK_STORE);
+    localStorage.removeItem(DEALS_STORE);
+    localStorage.removeItem(TIME_STORE);
+    $('feedKey').value = '';
+    stockRows = [];
+    dealRows = [];
+    setPrivateVisible(false);
+    var settingsTab = document.querySelector('[data-tab="settings"]');
+    if (settingsTab) settingsTab.click();
+  }
+
+  $('feedKey').value = feedKey();
+  $('feedKey').addEventListener('change', applyKeyFromField);
+  $('removeFeedKey').addEventListener('click', removeKey);
+  $('stockRefresh').addEventListener('click', refreshFeeds);
+  $('dealsRefresh').addEventListener('click', refreshFeeds);
+  $('stockSearch').addEventListener('input', renderStock);
+  document.querySelectorAll('[data-stock-sort]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stockSort = btn.dataset.stockSort;
+      document.querySelectorAll('[data-stock-sort]').forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      renderStock();
+    });
+  });
+
+  stockRows = loadJson(STOCK_STORE, []) || [];
+  dealRows = loadJson(DEALS_STORE, []) || [];
+  setPrivateVisible(!!feedKey());
+  if (feedKey()) {
+    renderStock();
+    renderDeals();
+    refreshFeeds();
+  }
+})();

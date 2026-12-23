@@ -1,0 +1,116 @@
+/**
+ * Private sheet helpers. No sheet ID lives in this file.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.FlipFeed = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function parseCsv(text) {
+    var rows = [];
+    var row = [];
+    var field = '';
+    var quoted = false;
+    var src = String(text || '').replace(/^\uFEFF/, '');
+    for (var i = 0; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (quoted) {
+        if (ch === '"') {
+          if (src.charAt(i + 1) === '"') {
+            field += '"';
+            i += 1;
+          } else {
+            quoted = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else if (ch !== '\r') {
+        field += ch;
+      }
+    }
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter(function (r) {
+      return r.some(function (cell) { return String(cell).trim() !== ''; });
+    });
+  }
+
+  function rowsToObjects(rows) {
+    if (!rows.length) return [];
+    var headers = rows[0].map(function (h) { return String(h).trim(); });
+    return rows.slice(1).map(function (row) {
+      var obj = {};
+      headers.forEach(function (header, i) {
+        obj[header] = row[i] == null ? '' : String(row[i]).trim();
+      });
+      return obj;
+    });
+  }
+
+  function looksLikeHtml(text) {
+    var s = String(text || '').trim().slice(0, 200).toLowerCase();
+    return s.indexOf('<!doctype') === 0 || s.indexOf('<html') === 0 || s.indexOf('<head') === 0;
+  }
+
+  function cleanKey(value) {
+    var key = String(value || '').trim();
+    if (!/^[A-Za-z0-9_-]{20,}$/.test(key)) return '';
+    return key;
+  }
+
+  function feedUrl(key, sheet) {
+    return 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(key) +
+      '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(sheet);
+  }
+
+  function num(value) {
+    var n = parseFloat(String(value || '').replace(/[^0-9.-]/g, ''));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function haggleVerdict(offer, floor, haggleTo) {
+    var bid = num(offer);
+    var low = num(floor);
+    var mid = num(haggleTo);
+    if (bid == null || low == null || mid == null) return null;
+    if (bid >= mid) return { verdict: 'ACCEPT', counter: null };
+    if (bid < low) return { verdict: 'DECLINE', counter: null };
+    return { verdict: 'COUNTER', counter: (low + mid) / 2 };
+  }
+
+  function notesFlags(notes) {
+    var text = String(notes || '').toUpperCase();
+    return {
+      unverified: text.indexOf('UNVERIFIED') !== -1,
+      underCost: text.indexOf('UNDER COST') !== -1
+    };
+  }
+
+  return {
+    parseCsv: parseCsv,
+    rowsToObjects: rowsToObjects,
+    looksLikeHtml: looksLikeHtml,
+    cleanKey: cleanKey,
+    feedUrl: feedUrl,
+    num: num,
+    haggleVerdict: haggleVerdict,
+    notesFlags: notesFlags
+  };
+});

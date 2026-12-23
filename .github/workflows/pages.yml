@@ -28,6 +28,8 @@ jobs:
         run: node tests/share.test.js
       - name: Run tool tests
         run: node tests/tools.test.js
+      - name: Run feed tests
+        run: node tests/feed.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

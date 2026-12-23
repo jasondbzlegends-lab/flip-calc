@@ -476,6 +476,9 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
   max-width: 480px;
   margin: 0 auto;
 }
+.nav.with-private {
+  grid-template-columns: repeat(4, 1fr);
+}
 .nav button {
   min-height: 56px;
   border: 0;
@@ -508,6 +511,26 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
 .stack-verdict.Pass { background: #7a242c; }
 .tool-out { margin-top: 12px; }
 .tool-out .big { font-size: 36px; font-weight: 800; color: var(--mint); }
+.stock-row, .deal-card {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #121821;
+  color: #fff;
+  text-align: left;
+}
+.stock-row.unverified { opacity: 0.55; }
+.stock-name { font-size: 16px; font-weight: 800; }
+.stock-meta { color: #d5deea; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.price-row { display: flex; gap: 8px; margin-top: 8px; }
+.price-row span { flex: 1; font-size: 18px; font-weight: 800; }
+.price-ask { color: #fff; }
+.price-haggle { color: #ffd24a; }
+.price-floor { color: #ff7a82; }
+.chip-under { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: #7a242c; font-size: 12px; font-weight: 800; }
+.deal-card a { color: #9cc0ff; font-weight: 800; }
 .nav button.on { color: #042214; background: var(--mint); }
 
 .top-field { margin-top: 0; }
