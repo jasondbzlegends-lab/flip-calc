@@ -19,7 +19,7 @@ After the first load, the app keeps working offline (handy at card shows). It us
 2. **Sell** — list prices by platform for a paid cost, target profit and target ROI.
 3. **Show** — cash offer at an in-person show, with no Card Hobby costs.
 4. **History** — saved Max Bid checks (last 50) and CSV export.
-5. **Settings** — FX, Card Hobby costs, good-flip multiple, flaw discount, platform fees.
+5. **Settings** — FX, Card Hobby costs, target profit %, min profit, flaw discount, platform fees.
 
 ## Tests
 

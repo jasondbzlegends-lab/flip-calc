@@ -101,7 +101,7 @@
       <div class="stat"><span>Money left after selling fees</span><span class="v" id="netOut">–</span></div>
       <div class="stat"><span>Profit if you win at the max bid</span><span class="v" id="profitMaxOut">–</span></div>
       <div class="stat"><span>Whatnot price that covers your cost</span><span class="v" id="safeStartOut">–</span></div>
-      <div class="stat"><span>Flip multiple in use</span><span class="v" id="bidMultipleOut">–</span></div>
+      <div class="stat"><span>Target profit</span><span class="v" id="bidMultipleOut">–</span></div>
     </div>
 
     <div class="card hidden" id="bidResultCard">
@@ -211,7 +211,7 @@
       <div class="stat"><span>Highest cash price with no profit</span><span class="v" id="showBeOut">–</span></div>
       <div class="stat"><span>Sold price used</span><span class="v" id="showCompUsed">–</span></div>
       <div class="stat"><span>Money left after selling fees</span><span class="v" id="showNetOut">–</span></div>
-      <div class="stat"><span>Flip multiple in use</span><span class="v" id="showMultipleOut">–</span></div>
+      <div class="stat"><span>Target profit</span><span class="v" id="showMultipleOut">–</span></div>
     </div>
 
     <label class="field">Quick offers</label>
@@ -255,14 +255,18 @@
     <input id="chShip" type="number" inputmode="decimal" step="0.01" autocomplete="off">
     <label class="field" for="chFee">Card Hobby fee %</label>
     <input id="chFee" type="number" inputmode="decimal" step="0.1" autocomplete="off">
-    <label class="field" for="multiple">Good flip: sold price should be this many times the cost</label>
-    <input id="multiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
-    <p class="hint">Used when the 30-day sales field is blank, or when sales are OK or HOT.</p>
-    <label class="field" for="slowAdd">Slow cards: extra multiple added on top</label>
-    <input id="slowAdd" type="number" inputmode="decimal" step="0.1" autocomplete="off">
-    <p class="hint">Default 0.4, so slow cards need 2.0 times the cost.</p>
-    <label class="field" for="deadMultiple">Dead cards: multiple required</label>
-    <input id="deadMultiple" type="number" inputmode="decimal" step="0.1" autocomplete="off">
+    <label class="field" for="targetProfitPct">Target profit %</label>
+    <input id="targetProfitPct" type="number" inputmode="decimal" step="0.5" autocomplete="off">
+    <p class="hint">Default 10% of the sold price. Used when sales are blank, OK or HOT.</p>
+    <label class="field" for="minProfit">Min profit (A$)</label>
+    <input id="minProfit" type="number" inputmode="decimal" step="0.5" autocomplete="off">
+    <p class="hint">The bid always aims for at least this profit, even if the percentage is smaller.</p>
+    <label class="field" for="slowProfitAdd">Slow cards: extra target profit %</label>
+    <input id="slowProfitAdd" type="number" inputmode="decimal" step="0.5" autocomplete="off">
+    <p class="hint">Default +10, so slow cards aim for 20%.</p>
+    <label class="field" for="deadProfitPct">Dead cards: target profit %</label>
+    <input id="deadProfitPct" type="number" inputmode="decimal" step="0.5" autocomplete="off">
+    <p class="hint">Default 35%.</p>
     <label class="field" for="flawPct">Damaged card discount %</label>
     <input id="flawPct" type="number" inputmode="decimal" step="1" autocomplete="off">
 

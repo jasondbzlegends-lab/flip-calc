@@ -34,9 +34,11 @@
       fxUpdated: null,
       chShipUsd: d.chShipUsd,
       chFeePct: d.chFeePct,
-      goodFlipMultiple: d.goodFlipMultiple,
-      slowMultipleAdd: d.slowMultipleAdd,
-      deadMultiple: d.deadMultiple,
+      targetProfitPct: d.targetProfitPct,
+      minProfitAud: d.minProfitAud,
+      slowProfitAddPct: d.slowProfitAddPct,
+      deadProfitPct: d.deadProfitPct,
+      settingsVersion: 3,
       flawDiscountPct: d.flawDiscountPct,
       platforms: d.platforms
     };
@@ -51,6 +53,14 @@
       out.platforms[id] = Object.assign({}, base.platforms[id], (saved.platforms && saved.platforms[id]) || {});
       out.platforms[id].id = id;
     });
+    if (!Number.isFinite(Number(saved.targetProfitPct))) out.targetProfitPct = base.targetProfitPct;
+    if (!Number.isFinite(Number(saved.minProfitAud))) out.minProfitAud = base.minProfitAud;
+    if (!Number.isFinite(Number(saved.slowProfitAddPct))) out.slowProfitAddPct = base.slowProfitAddPct;
+    if (!Number.isFinite(Number(saved.deadProfitPct))) out.deadProfitPct = base.deadProfitPct;
+    delete out.goodFlipMultiple;
+    delete out.slowMultipleAdd;
+    delete out.deadMultiple;
+    out.settingsVersion = 3;
     return out;
   }
 
@@ -133,13 +143,13 @@
   }
 
   function verdictWord(v) {
-    if (v === 'GOOD FLIP') return 'Good flip';
+    if (v === 'PROFIT') return 'Profit';
     if (v === 'THIN') return 'Thin profit';
     return 'Loss';
   }
 
   function verdictHtml(v) {
-    var cls = v === 'GOOD FLIP' ? 'good' : v === 'THIN' ? 'thin' : 'loss';
+    var cls = v === 'PROFIT' ? 'good' : v === 'THIN' ? 'thin' : 'loss';
     return '<span class="verdict-pill ' + cls + '">' + verdictWord(v) + '</span>';
   }
 
@@ -157,9 +167,10 @@
       fx: currentFx(),
       chShipUsd: Number(settings.chShipUsd),
       chFeePct: Number(settings.chFeePct),
-      goodFlipMultiple: Number(settings.goodFlipMultiple),
-      slowMultipleAdd: Number(settings.slowMultipleAdd),
-      deadMultiple: Number(settings.deadMultiple),
+      targetProfitPct: Number(settings.targetProfitPct),
+      minProfitAud: Number(settings.minProfitAud),
+      slowProfitAddPct: Number(settings.slowProfitAddPct),
+      deadProfitPct: Number(settings.deadProfitPct),
       flawDiscountPct: Number(settings.flawDiscountPct),
       platforms: settings.platforms
     };
@@ -224,9 +235,10 @@
   function fillSettingsFields() {
     $('chShip').value = settings.chShipUsd;
     $('chFee').value = settings.chFeePct;
-    $('multiple').value = settings.goodFlipMultiple;
-    $('slowAdd').value = settings.slowMultipleAdd;
-    $('deadMultiple').value = settings.deadMultiple;
+    $('targetProfitPct').value = settings.targetProfitPct;
+    $('minProfit').value = settings.minProfitAud;
+    $('slowProfitAdd').value = settings.slowProfitAddPct;
+    $('deadProfitPct').value = settings.deadProfitPct;
     $('flawPct').value = settings.flawDiscountPct;
     $('fxManual').value = settings.fxMode === 'manual' ? settings.fxManual : '';
     $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
@@ -324,12 +336,12 @@
 
     if (result.bid) {
       var v = result.bid.verdict;
-      setHeroState(hero, v === 'GOOD FLIP' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
       $('maxBidOut').textContent = result.dontBuy ? "Don't buy" : moneyUsd(result.maxBid);
-      if (v === 'GOOD FLIP') {
-        $('bidVerdictLine').textContent = 'Good flip: bid up to ' + moneyUsd(result.maxBid);
+      if (v === 'PROFIT') {
+        $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsd(result.maxBid);
       } else if (v === 'THIN') {
-        $('bidVerdictLine').textContent = 'Thin profit at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Max for a good flip is ' + moneyUsd(result.maxBid);
+        $('bidVerdictLine').textContent = 'Thin profit at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Max for the target profit is ' + moneyUsd(result.maxBid);
       } else {
         $('bidVerdictLine').textContent = 'Loss at US$' + M.round2(result.bid.bidUsd).toFixed(2) + '. Stay at or under ' + moneyUsd(result.breakEvenBid);
       }
@@ -344,7 +356,7 @@
     } else {
       setHeroState(hero, '');
       $('maxBidOut').textContent = moneyUsd(result.maxBid);
-      $('bidVerdictLine').textContent = 'Good flip: bid up to ' + moneyUsd(result.maxBid);
+      $('bidVerdictLine').textContent = 'Profit: bid up to ' + moneyUsd(result.maxBid);
     }
 
     $('beBidOut').textContent = moneyUsd(result.breakEvenBid);
@@ -352,7 +364,7 @@
     $('netOut').textContent = moneyAud(result.net);
     $('profitMaxOut').textContent = result.dontBuy ? '–' : moneyAud(result.profitAtMax);
     $('safeStartOut').textContent = result.whatnotSafeStart != null ? 'A$' + result.whatnotSafeStart : '–';
-    $('bidMultipleOut').textContent = String(result.multiple);
+    $('bidMultipleOut').textContent = result.targetProfitPct + '% · ' + moneyAud(result.targetProfit);
     renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
 
     if (result.bid) {
@@ -418,12 +430,12 @@
 
     if (result.ask) {
       var v = result.ask.verdict;
-      setHeroState(hero, v === 'GOOD FLIP' ? '' : v === 'THIN' ? 'thin' : 'loss');
+      setHeroState(hero, v === 'PROFIT' ? '' : v === 'THIN' ? 'thin' : 'loss');
       $('maxCashOut').textContent = result.dontBuy ? "Don't buy" : moneyAud(result.maxCashOffer);
-      if (v === 'GOOD FLIP') {
-        $('showVerdictLine').textContent = 'Good flip: offer up to ' + moneyAud(result.maxCashOffer);
+      if (v === 'PROFIT') {
+        $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAud(result.maxCashOffer);
       } else if (v === 'THIN') {
-        $('showVerdictLine').textContent = 'Thin profit at ' + moneyAud(result.ask.askAud) + '. Max for a good flip is ' + moneyAud(result.maxCashOffer);
+        $('showVerdictLine').textContent = 'Thin profit at ' + moneyAud(result.ask.askAud) + '. Max for the target profit is ' + moneyAud(result.maxCashOffer);
       } else {
         $('showVerdictLine').textContent = 'Loss at ' + moneyAud(result.ask.askAud) + '. Stay at or under ' + moneyAud(result.breakEvenCash);
       }
@@ -438,13 +450,13 @@
     } else {
       setHeroState(hero, '');
       $('maxCashOut').textContent = moneyAud(result.maxCashOffer);
-      $('showVerdictLine').textContent = 'Good flip: offer up to ' + moneyAud(result.maxCashOffer);
+      $('showVerdictLine').textContent = 'Profit: offer up to ' + moneyAud(result.maxCashOffer);
     }
 
     $('showBeOut').textContent = moneyAud(result.breakEvenCash);
     $('showCompUsed').textContent = moneyAud(result.compUsed);
     $('showNetOut').textContent = moneyAud(result.net);
-    $('showMultipleOut').textContent = String(result.multiple);
+    $('showMultipleOut').textContent = result.targetProfitPct + '% · ' + moneyAud(result.targetProfit);
     renderLiquidity('showSold30', 'showSold30Chips', 'showLiqRow', 'showLiqBadge', 'showDeadWarn', result);
     $('offerRows').innerHTML = result.offers.map(function (row) {
       return '<div class="offer-row">' +
@@ -713,15 +725,20 @@
       $('firstTip').classList.add('hidden');
     });
 
-    ['chShip', 'chFee', 'multiple', 'slowAdd', 'deadMultiple', 'flawPct'].forEach(function (id) {
+    ['chShip', 'chFee', 'targetProfitPct', 'minProfit', 'slowProfitAdd', 'deadProfitPct', 'flawPct'].forEach(function (id) {
       $(id).addEventListener('input', function () {
         settings.chShipUsd = parseFloat($('chShip').value) || 0;
         settings.chFeePct = parseFloat($('chFee').value) || 0;
-        settings.goodFlipMultiple = parseFloat($('multiple').value) || 1;
-        settings.slowMultipleAdd = parseFloat($('slowAdd').value);
-        if (!Number.isFinite(settings.slowMultipleAdd)) settings.slowMultipleAdd = 0.4;
-        settings.deadMultiple = parseFloat($('deadMultiple').value) || 2.5;
+        settings.targetProfitPct = parseFloat($('targetProfitPct').value);
+        if (!Number.isFinite(settings.targetProfitPct)) settings.targetProfitPct = 10;
+        settings.minProfitAud = parseFloat($('minProfit').value);
+        if (!Number.isFinite(settings.minProfitAud)) settings.minProfitAud = 2;
+        settings.slowProfitAddPct = parseFloat($('slowProfitAdd').value);
+        if (!Number.isFinite(settings.slowProfitAddPct)) settings.slowProfitAddPct = 10;
+        settings.deadProfitPct = parseFloat($('deadProfitPct').value);
+        if (!Number.isFinite(settings.deadProfitPct)) settings.deadProfitPct = 35;
         settings.flawDiscountPct = parseFloat($('flawPct').value) || 0;
+        settings.settingsVersion = 3;
         $('flawHint').textContent = 'Takes ' + settings.flawDiscountPct + '% off the sold price';
         persistSettings();
         recalcAll();
