@@ -1,0 +1,162 @@
+{
+  "updated": "24 Dec 2026",
+  "footnote": "Prices from eBay solds via SportsCardsPro, Dec 2026. Buy-under = keeps ≥A$5 and ≥15% profit after 13% eBay fees, excludes postage. Check CardLadder before buying.",
+  "players": [
+    {
+      "rank": 1,
+      "player": "Yaxel Lendeborg",
+      "team": "Warriors",
+      "tag": "DIP BUY",
+      "liquidity": "OK",
+      "why": "No. 1 on RookieRanks' Dec 20 ROY board, but the Diamante slid from about US$30 in late November to about US$20 on Dec 14–17.",
+      "catalyst": "ROY board leader after the Dec 20 ranking.",
+      "risk": "The Diamante dip may keep sliding if the ROY case cools.",
+      "targets": [
+        {
+          "card": "2026-27 Topps Flagship #266 Gold /2026 RC raw",
+          "buyUnderAud": 50.5,
+          "solds": []
+        },
+        {
+          "card": "2026-27 Topps Flagship Diamante Foil RC raw",
+          "buyUnderAud": 19.5,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "player": "Kyshawn George",
+      "team": "Wizards",
+      "tag": "FLIP NOW",
+      "liquidity": "FAST",
+      "why": "Third-year breakout at 17.3 ppg; raw Silver firmed to US$9–9.75 on Dec 23. Small profit per card.",
+      "catalyst": "Raw Silver firmed on Dec 23.",
+      "risk": "Small profit per card.",
+      "targets": [
+        {
+          "card": "2024-25 Prizm #257 Silver RC raw",
+          "buyUnderAud": 6,
+          "solds": []
+        },
+        {
+          "card": "2024-25 Prizm #257 Silver RC PSA 9",
+          "buyUnderAud": 16,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "player": "Mikel Brown Jr.",
+      "team": "Nets",
+      "tag": "FLIP NOW",
+      "liquidity": "OK",
+      "why": "14.8 ppg rookie; Gold climbed from about US$3–5 to about US$14 in December.",
+      "catalyst": "Gold climbed through December.",
+      "risk": "A pullback after the December run.",
+      "targets": [
+        {
+          "card": "2026-27 Topps Flagship #261 Gold /2026 RC raw",
+          "buyUnderAud": 12,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "player": "Scottie Barnes",
+      "team": "Raptors",
+      "tag": "DIP BUY",
+      "liquidity": "FAST",
+      "why": "About 28–29 ppg, out since Dec 20 with a knee hyperextension; Silver raw fell from US$30–40 to about US$20–24.",
+      "catalyst": "Price dip while he is out.",
+      "risk": "Knee hyperextension, out since Dec 20.",
+      "targets": [
+        {
+          "card": "2021-22 Prizm #320 Silver RC raw",
+          "buyUnderAud": 20,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "player": "Cameron Boozer",
+      "team": "Grizzlies",
+      "tag": "DIP BUY",
+      "liquidity": "OK",
+      "why": "Returned Dec 21; ROY odds shortened from +900 to +450.",
+      "catalyst": "Returned Dec 21 and ROY odds shortened.",
+      "risk": "The return may already be priced in.",
+      "targets": [
+        {
+          "card": "2026-27 Topps Flagship #258 Gold /2026 RC raw",
+          "buyUnderAud": 34.5,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "player": "Kon Knueppel",
+      "team": "Hornets",
+      "tag": "DIP BUY",
+      "liquidity": "FAST",
+      "why": "Hamstring, out until at least Dec 29; sells about 3 times a day; wide price spread (US$7.50–30).",
+      "catalyst": "Injury dip with fast sales.",
+      "risk": "Out until at least Dec 29; wide price spread.",
+      "targets": [
+        {
+          "card": "2025-26 Topps Chrome #254 Refractor RC raw",
+          "buyUnderAud": 19.5,
+          "solds": []
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "player": "Jalen Johnson",
+      "team": "Hawks",
+      "tag": "HOLD",
+      "liquidity": "OK",
+      "why": "Prizm Silver RC raw rose during the injury (US$32 to US$34.99), so it isn't a dip.",
+      "catalyst": "Price rose during the injury.",
+      "risk": "Not a dip.",
+      "targets": []
+    },
+    {
+      "rank": 8,
+      "player": "Cedric Coward",
+      "team": "Grizzlies",
+      "tag": "HOLD",
+      "liquidity": "FAST",
+      "why": "Chrome Refractor RC raw went from about US$8 to about US$15 after his 44-point game; the jump has already happened.",
+      "catalyst": "44-point game already moved the price.",
+      "risk": "The jump has already happened.",
+      "targets": []
+    },
+    {
+      "rank": 9,
+      "player": "Jaden McDaniels",
+      "team": "Wolves",
+      "tag": "HOLD",
+      "liquidity": "OK",
+      "why": "Career-high season, but Prizm Silver raw sells for only US$3–8, too cheap to flip.",
+      "catalyst": "Career-high season.",
+      "risk": "Too cheap to flip.",
+      "targets": []
+    },
+    {
+      "rank": 10,
+      "player": "Dylan Harper",
+      "team": "Spurs",
+      "tag": "HOLD",
+      "liquidity": "FAST",
+      "why": "Chrome Refractor RC raw eased from US$74–85 to US$52–53.",
+      "catalyst": "Price eased from the earlier high.",
+      "risk": "Still expensive after the ease.",
+      "targets": []
+    }
+  ]
+}

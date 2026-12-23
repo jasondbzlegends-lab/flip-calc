@@ -18,14 +18,18 @@ After the first load, the app keeps working offline (handy at card shows). It us
 1. **Max Bid** — CardLadder comps in AUD, Card Hobby shipping and fees, max USD bid.
 2. **Sell** — list prices by platform for a paid cost, target profit and target ROI.
 3. **Show** — cash offer at an in-person show, with no Card Hobby costs.
-4. **History** — saved Max Bid checks (last 50) and CSV export.
-5. **Settings** — FX, Card Hobby costs, target profit %, min profit, flaw discount, platform fees.
+4. **Hot** — public player list with buy-under prices. Works offline after the first load.
+5. **History** — saved Max Bid checks (last 50) and CSV export.
+6. **Settings** — FX, Card Hobby costs, target profit %, min profit, flaw discount, platform fees.
 
 ## Tests
 
 ```bash
 node tests/math.test.js
 node tests/share.test.js
+node tests/tools.test.js
+node tests/feed.test.js
+node tests/hotlist.test.js
 ```
 
 ## GitHub Pages

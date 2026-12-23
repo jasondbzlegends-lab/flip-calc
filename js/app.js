@@ -939,7 +939,7 @@
     document.querySelectorAll('.nav button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === name);
     });
-    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools') ? 'hidden' : 'visible';
+    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot') ? 'hidden' : 'visible';
     if (name === 'history') renderHistory();
     window.scrollTo(0, 0);
   }

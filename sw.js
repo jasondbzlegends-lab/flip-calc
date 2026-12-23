@@ -1,5 +1,5 @@
 /* Flip Calculator service worker — cache the whole app for card-show use. */
-const CACHE = 'flip-calc-v13';
+const CACHE = 'flip-calc-v14';
 const PRECACHE = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const PRECACHE = [
   './js/tools.js',
   './js/feed.js',
   './js/private.js',
+  './js/hotlist.js',
+  './data/hotlist.json',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -50,6 +52,19 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('/data/hotlist.json') || url.pathname.endsWith('data/hotlist.json')) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {

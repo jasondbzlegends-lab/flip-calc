@@ -357,10 +357,26 @@
     <div id="dealsList"></div>
   </section>
 
+  <section class="panel" id="panel-hot" data-panel="hot">
+    <div class="hero slim">
+      <div class="kicker">Hot List</div>
+      <div class="verdict-line" id="hotUpdated">Updated 24 Dec 2026</div>
+    </div>
+    <div class="seg hot-filters">
+      <button type="button" class="chip on" data-hot-filter="ALL">All</button>
+      <button type="button" class="chip" data-hot-filter="FLIP">Flip now</button>
+      <button type="button" class="chip" data-hot-filter="DIP">Dip buy</button>
+      <button type="button" class="chip" data-hot-filter="HOLD">Hold</button>
+    </div>
+    <div id="hotList"></div>
+    <p class="note" id="hotFootnote"></p>
+  </section>
+
   <nav class="nav" aria-label="Main">
     <button type="button" class="on" data-tab="bid">Max Bid</button>
     <button type="button" data-tab="sell">Sell</button>
     <button type="button" data-tab="show">Show</button>
+    <button type="button" data-tab="hot">Hot</button>
     <button type="button" data-tab="tools">Tools</button>
     <button type="button" class="private-tab hidden" data-tab="stock">Stock</button>
     <button type="button" class="private-tab hidden" data-tab="deals">Deals</button>
@@ -374,5 +390,6 @@
   <script src="js/app.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/private.js"></script>
+  <script src="js/hotlist.js"></script>
 </body>
 </html>

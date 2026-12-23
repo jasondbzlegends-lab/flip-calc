@@ -30,6 +30,8 @@ jobs:
         run: node tests/tools.test.js
       - name: Run feed tests
         run: node tests/feed.test.js
+      - name: Run hot list tests
+        run: node tests/hotlist.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -48,7 +50,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html manifest.webmanifest sw.js .nojekyll _site/
-          cp -r css js icons _site/
+          cp -r css js icons data _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
