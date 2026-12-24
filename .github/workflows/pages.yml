@@ -38,6 +38,8 @@ jobs:
         run: node tests/backup.test.js
       - name: Run card page tests
         run: node tests/cards.test.js
+      - name: Run home tests
+        run: node tests/home.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

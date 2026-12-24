@@ -8,6 +8,7 @@
   var startX = 0;
 
   var SLIDES = [
+    { title: 'Home', body: 'Start on Home. Type a market value for a quick max bid, then check today’s alerts.' },
     { title: 'Max Bid', body: 'Type a sold price. The big number is the most you should bid, after fees.' },
     { title: 'Hot and Card of the day', body: 'Hot lists players worth a look. Card of the day sits at the top and opens that card.' },
     { title: 'Tools', body: 'Lot splits, grading, eBay US buys, the profit tracker and show tools live here.' },
@@ -15,6 +16,7 @@
   ];
 
   var HELP = {
+    home: 'Home shows a quick max bid, alerts, card of the day, and stock totals.',
     bid: 'Type the sold price. FlipCalc works out a max bid that still leaves the target profit.',
     sell: 'Enter what you paid. The list price covers fees plus the profit you want.',
     show: 'Use this at a card show. It gives a cash offer with no Card Hobby costs.',

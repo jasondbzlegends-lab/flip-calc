@@ -22,7 +22,10 @@
     'fc_feed_stock',
     'fc_feed_deals',
     'fc_feed_updated',
-    'fc_nav_collapsed'
+    'fc_nav_collapsed',
+    'fc_alerts',
+    'fc_alerts_dismissed',
+    'fc_alerts_seen'
   ];
 
   function backupName(now) {

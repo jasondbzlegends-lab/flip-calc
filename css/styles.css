@@ -1062,6 +1062,54 @@ body.public-card { padding-bottom: 24px; }
   .label-page { margin: 0; zoom: 1; break-after: page; page-break-after: always; }
 }
 
+.home-card {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  border: 1px solid var(--line-soft);
+}
+.home-bid { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mint); }
+.home-bid-out { min-height: 64px; margin-top: 8px; }
+.alert-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.alert-main { flex: 1; border: 0; background: transparent; color: var(--text); text-align: left; padding: 0; min-height: 44px; }
+.alert-main .stock-name, .alert-main .stock-meta, .alert-main .alert-chip { display: block; }
+.alert-main .alert-chip { display: inline-block; }
+.alert-dismiss { width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
+.alert-chip { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; }
+.alert-news { background: #0b7a43; }
+.alert-typo { background: #5b2d82; }
+.alert-tag, .alert-dead { background: transparent; color: var(--amber); border: 1px solid var(--amber); }
+.alert-steal { background: #b4232c; }
+.alert-deal { background: #1d4f91; }
+.alert-sell { background: #0b7a43; }
+.alert-info { background: var(--line-soft); color: var(--text); }
+.home-hot-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.money-tile {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-chip);
+  color: var(--text);
+  text-align: left;
+  min-height: 52px;
+}
+.money-tile span { display: block; color: var(--muted); font-size: 13px; font-weight: 700; }
+.money-tile strong { font-variant-numeric: tabular-nums; }
+.nav button.has-unread { position: relative; }
+.nav button.has-unread::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--red);
+}
+
 @media (max-width: 380px) {
   .hero .big { font-size: 44px; }
   body { padding-left: 10px; padding-right: 10px; }

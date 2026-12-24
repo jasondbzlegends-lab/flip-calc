@@ -74,7 +74,7 @@
   var flawed = !!form.flawed;
   var showFlawed = !!form.showFlawed;
   var lastBidResult = null;
-  var activeTab = 'bid';
+  var activeTab = 'home';
 
   function persistSettings() {
     saveJson(STORE_SETTINGS, settings);
@@ -959,7 +959,7 @@
     document.querySelectorAll('.nav button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === name);
     });
-    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot') ? 'hidden' : 'visible';
+    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot' || name === 'home') ? 'hidden' : 'visible';
     if (name === 'history') renderHistory();
     window.scrollTo(0, 0);
   }
@@ -1131,6 +1131,7 @@
     navigator.serviceWorker.register('./sw.js').catch(function () {});
   }
 
+  if ($('clearBtn')) $('clearBtn').style.visibility = 'hidden';
   if (window.FlipTheme) window.FlipTheme.apply();
   restoreForm();
   fillPlatformButtons();

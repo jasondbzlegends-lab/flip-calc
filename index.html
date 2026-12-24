@@ -62,8 +62,36 @@
   </aside>
   <div class="toast hidden" id="toast">Link copied</div>
 
+  <section class="panel active" id="panel-home" data-panel="home">
+    <div class="hero slim">
+      <div class="kicker">Home</div>
+      <div class="verdict-line">Quick bid, today’s alerts, and what to sell.</div>
+    </div>
+    <button type="button" class="btn secondary" id="homeRefresh">Refresh</button>
+    <section class="home-card">
+      <label class="field" for="homeMv">Market value (AUD)</label>
+      <input id="homeMv" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+      <div id="homeBidOut" class="home-bid-out"><div class="home-bid">–</div><div class="hint">Type a market value</div></div>
+      <button type="button" class="text-btn" id="homeFullCalc">Full calculator</button>
+    </section>
+    <section class="home-card" id="homeSellNow"></section>
+    <section class="home-card">
+      <div class="kicker">Today</div>
+      <div id="homeAlerts"><div class="skeleton"></div></div>
+    </section>
+    <section class="home-card">
+      <div class="kicker">Card of the day</div>
+      <div id="homeCotd"><div class="skeleton"></div></div>
+    </section>
+    <section class="home-card">
+      <div class="kicker">Hot right now</div>
+      <div id="homeHot"><div class="skeleton"></div></div>
+    </section>
+    <section class="home-card hidden" id="homeMoney"></section>
+  </section>
+
   <!-- MAX BID -->
-  <section class="panel active" id="panel-bid" data-panel="bid">
+  <section class="panel" id="panel-bid" data-panel="bid">
     <div class="hero" id="bidHero">
       <div class="kicker">Max bid</div>
       <div class="big" id="maxBidOut">–</div>
@@ -455,7 +483,8 @@
   <div class="nav-dock" id="navDock">
     <button type="button" class="nav-handle" id="navHandle" aria-expanded="true" aria-controls="mainNav" aria-label="Hide tab bar"></button>
     <nav class="nav" id="mainNav" aria-label="Main">
-      <button type="button" class="on" data-tab="bid">Max Bid</button>
+      <button type="button" class="on" data-tab="home">Home</button>
+      <button type="button" data-tab="bid">Max Bid</button>
       <button type="button" data-tab="sell">Sell</button>
       <button type="button" data-tab="show">Show</button>
       <button type="button" data-tab="hot">Hot</button>
@@ -505,6 +534,7 @@
   <script src="js/backup.js"></script>
   <script src="js/onboard.js"></script>
   <script src="js/backup-ui.js"></script>
+  <script src="js/home.js"></script>
   <script src="js/cardpage.js"></script>
   <script src="js/tags.js"></script>
 </body>

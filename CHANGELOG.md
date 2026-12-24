@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 — 24 Dec 2026
+
+- Home is the first tab, with a quick bid, alerts, card of the day and stock totals.
+
 ## 2.0.0 — 23 Dec 2026
 
 - FlipCalc branding, a cleaner layout, and light and dark themes.

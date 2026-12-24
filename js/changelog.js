@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.0.0';
+  var APP_VERSION = '2.1.0';
   var CHANGELOG = [
+    {
+      version: '2.1.0',
+      date: '24 Dec 2026',
+      items: [
+        'Home is the first tab, with a quick bid, alerts, card of the day and stock totals.'
+      ]
+    },
     {
       version: '2.0.0',
       date: '23 Dec 2026',
