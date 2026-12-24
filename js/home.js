@@ -199,7 +199,7 @@ if (typeof document !== 'undefined') {
         box.innerHTML = '<div class="home-bid">Don\'t buy</div>';
         return;
       }
-      box.innerHTML = '<div class="home-bid">A$' + bid.maxBidAud.toFixed(2) + '</div>' +
+      box.innerHTML = '<div class="home-bid">A$' + Math.round(bid.maxBidAud) + '</div>' +
         '<div class="hint">US$' + bid.maxBidUsd.toFixed(2) + ' · Open at A$' + bid.openAtAud + '</div>';
     }
 
@@ -297,10 +297,15 @@ if (typeof document !== 'undefined') {
         box.innerHTML = '<div class="empty-card">No card of the day right now.</div>';
         return;
       }
-      box.innerHTML = '<div class="stock-name">' + escapeHtml(cotd.player) + '</div>' +
-        '<div class="stock-meta">' + escapeHtml(cotd.card || '') + '</div>' +
-        (cotd.buyUnderAUD != null ? '<div class="hot-buy">Buy under A$' + Number(cotd.buyUnderAUD).toFixed(2) + '</div>' : '') +
-        '<button type="button" class="btn" id="homeCotdCalc">Calc</button>';
+      box.innerHTML = '<button type="button" class="home-cotd-toggle" id="homeCotdToggle">' +
+        '<span class="stock-name">' + escapeHtml(cotd.card || cotd.player) + '</span>' +
+        (cotd.buyUnderAUD != null ? '<span class="stock-meta">Buy under A$' + Math.round(Number(cotd.buyUnderAUD)) + '</span>' : '') +
+        '</button>' +
+        '<div class="hidden" id="homeCotdBlurb"><p class="hint">' + escapeHtml(cotd.reason || '') + '</p>' +
+        '<button type="button" class="btn" id="homeCotdCalc">Calc</button></div>';
+      $('homeCotdToggle').addEventListener('click', function () {
+        $('homeCotdBlurb').classList.toggle('hidden');
+      });
       $('homeCotdCalc').addEventListener('click', function () {
         var bidTab = document.querySelector('[data-tab="bid"]');
         if (bidTab) bidTab.click();

@@ -202,6 +202,30 @@ input:focus, select:focus {
   margin-bottom: 10px;
   min-height: 52px;
 }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 800;
+}
+.icon-btn.help-btn { position: static; }
+body.on-home #cotdBanner { display: none !important; }
+.home-quick .field { margin-top: 4px; }
+.home-cotd-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 0;
+  min-height: 44px;
+}
+.home-cotd-toggle .stock-name, .home-cotd-toggle .stock-meta { display: block; }
 .brand {
   display: flex;
   align-items: center;

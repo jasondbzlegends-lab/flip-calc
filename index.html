@@ -46,7 +46,11 @@
         <p id="fxLine">Dollar rate loading…</p>
       </div>
     </div>
-    <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="homeRefresh" aria-label="Refresh Home">↻</button>
+      <button type="button" class="icon-btn help-btn" id="homeHelp" data-help="home" aria-label="Help">?</button>
+      <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+    </div>
   </header>
 
   <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
@@ -63,18 +67,13 @@
   <div class="toast hidden" id="toast">Link copied</div>
 
   <section class="panel active" id="panel-home" data-panel="home">
-    <div class="hero slim">
-      <div class="kicker">Home</div>
-      <div class="verdict-line">Quick bid, today’s alerts, and what to sell.</div>
-    </div>
-    <button type="button" class="btn secondary" id="homeRefresh">Refresh</button>
-    <section class="home-card">
+    <section class="home-card home-quick">
+      <div class="kicker">Quick bid</div>
       <label class="field" for="homeMv">Market value (AUD)</label>
       <input id="homeMv" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
       <div id="homeBidOut" class="home-bid-out"><div class="home-bid">–</div><div class="hint">Type a market value</div></div>
       <button type="button" class="text-btn" id="homeFullCalc">Full calculator</button>
     </section>
-    <section class="home-card" id="homeSellNow"></section>
     <section class="home-card">
       <div class="kicker">Today</div>
       <div id="homeAlerts"><div class="skeleton"></div></div>
@@ -88,6 +87,7 @@
       <div id="homeHot"><div class="skeleton"></div></div>
     </section>
     <section class="home-card hidden" id="homeMoney"></section>
+    <section class="home-card" id="homeSellNow"></section>
   </section>
 
   <!-- MAX BID -->

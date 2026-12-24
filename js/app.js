@@ -960,6 +960,9 @@
       b.classList.toggle('on', b.dataset.tab === name);
     });
     $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot' || name === 'home') ? 'hidden' : 'visible';
+    document.body.classList.toggle('on-home', name === 'home');
+    if ($('homeRefresh')) $('homeRefresh').hidden = name !== 'home';
+    if ($('homeHelp')) $('homeHelp').hidden = name !== 'home';
     if (name === 'history') renderHistory();
     window.scrollTo(0, 0);
   }
@@ -1132,6 +1135,7 @@
   }
 
   if ($('clearBtn')) $('clearBtn').style.visibility = 'hidden';
+  document.body.classList.add('on-home');
   if (window.FlipTheme) window.FlipTheme.apply();
   restoreForm();
   fillPlatformButtons();
