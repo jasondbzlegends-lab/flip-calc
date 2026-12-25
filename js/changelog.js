@@ -7,8 +7,16 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.7.0';
+  var APP_VERSION = '2.8.0';
   var CHANGELOG = [
+    {
+      version: '2.8.0',
+      date: '25 Dec 2026',
+      items: [
+        'Won it now sits next to Save this check, and each My Bids card can open the same win sheet.',
+        'Bid, Sell and Show start with the inputs and a compact result. Today lives on More.'
+      ]
+    },
     {
       version: '2.7.0',
       date: '25 Dec 2026',

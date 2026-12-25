@@ -106,6 +106,7 @@ if (typeof document !== 'undefined') {
     function render(cotd) {
       current = cotd;
       var banner = $('cotdBanner');
+      if (!banner) return;
       var dismissed = localStorage.getItem(C.DISMISS_KEY) || '';
       if (!C.shouldShow(cotd, dismissed, new Date())) {
         banner.classList.add('hidden');
@@ -175,10 +176,10 @@ if (typeof document !== 'undefined') {
       }
     }
 
-    $('cotdOpen').addEventListener('click', openCard);
-    $('cotdDismiss').addEventListener('click', function () {
+    if ($('cotdOpen')) $('cotdOpen').addEventListener('click', openCard);
+    if ($('cotdDismiss')) $('cotdDismiss').addEventListener('click', function () {
       if (current && current.date) localStorage.setItem(C.DISMISS_KEY, current.date);
-      $('cotdBanner').classList.add('hidden');
+      if ($('cotdBanner')) $('cotdBanner').classList.add('hidden');
     });
 
     load();

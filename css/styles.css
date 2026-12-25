@@ -502,6 +502,14 @@ label.field {
   border-color: var(--warn-line);
 }
 .hero.slim { padding-bottom: 14px; padding-right: 52px; position: relative; }
+.hero.compact {
+  margin: 12px 0 4px;
+  padding: 12px 48px 10px 12px;
+  border-radius: 14px;
+}
+.hero.compact .big { font-size: 36px; }
+.hero.compact .hero-aud { font-size: 18px; }
+.hero.compact .verdict-line { font-size: 15px; }
 .help-btn {
   position: absolute;
   top: 10px;
@@ -672,11 +680,22 @@ label.field {
 .verdict-pill.loss { background: var(--liq-dead); }
 
 .save-box {
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--bg-elev);
-  border: 2px solid var(--line);
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.save-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.save-actions .btn { margin-top: 12px; }
+.save-actions:has(#wonItBtn.hidden) {
+  grid-template-columns: 1fr;
+}
+.scan-card .scan-won {
+  margin-top: 10px;
 }
 .btn {
   width: 100%;
@@ -862,8 +881,40 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
   font-weight: 800;
   padding: 8px 4px;
 }
-.subnav { margin: 0 0 12px; }
-.subnav button { flex: 1; min-height: 48px; font-size: 14px; }
+.subnav { margin: 0 0 8px; gap: 6px; }
+.subnav button { flex: 1; min-height: 44px; font-size: 13px; padding: 6px 8px; border-radius: 12px; }
+.today-block { margin: 4px 0 8px; }
+.today-block .kicker {
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.screen-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.screen-head .kicker {
+  color: var(--mint);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.compact-btn {
+  width: auto;
+  min-width: 96px;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.compact-seg { margin: 0 0 8px; }
+.compact-seg .chip { min-height: 44px; font-size: 14px; }
 .more-list { display: grid; gap: 10px; margin-top: 12px; }
 .more-list button {
   min-height: 64px;
@@ -878,6 +929,8 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
 }
 .search-row { display: flex; gap: 8px; margin-top: 8px; }
 .search-row .chip { flex: 1; min-height: 48px; font-size: 13px; }
+.search-row.compact { gap: 6px; margin-top: 6px; }
+.search-row.compact .chip { min-height: 40px; font-size: 12px; padding: 4px 6px; border-radius: 10px; }
 .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .tool-card {
   min-height: 88px;
@@ -1107,6 +1160,7 @@ body.public-card { padding-bottom: 24px; }
   background: var(--bg-card);
   border: 1px solid var(--line-soft);
 }
+#todayBlock .money-tile { background: transparent; }
 .home-bid { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mint); }
 .home-bid-out { min-height: 64px; margin-top: 8px; }
 .alert-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
@@ -1158,11 +1212,13 @@ body.public-card { padding-bottom: 24px; }
 .ladder-tag.PASS { color: var(--red); }
 .scan-card {
   margin-top: 8px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--bg-chip);
-  border: 1px solid var(--line-soft);
+  padding: 10px 0 12px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
 }
+.scan-fold { margin-top: 8px; }
 .scan-card.ended { opacity: 0.5; }
 .scan-card a { color: var(--blue); font-weight: 800; display: inline-block; margin-top: 8px; }
 .scan-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }

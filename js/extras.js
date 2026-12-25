@@ -105,7 +105,8 @@
   function renderWon() {
     var btn = $('wonItBtn');
     if (!btn) return;
-    var show = parseFloat($('yourBid') && $('yourBid').value) > 0 || parseFloat($('comp1').value) > 0;
+    var out = $('maxBidOut');
+    var show = !!(out && out.textContent && out.textContent !== '–');
     btn.classList.toggle('hidden', !show);
   }
 
@@ -166,14 +167,24 @@
     }).catch(function () { return false; });
   }
 
-  function openWon() {
+  function openWon(prefill) {
     var sheet = $('wonSheet');
-    $('wonCard').value = ($('bidCardName') && $('bidCardName').value) || ($('decodeTitle') && $('decodeTitle').value) || '';
-    $('wonBid').value = ($('yourBid') && $('yourBid').value) || '';
+    prefill = prefill || {};
+    if (prefill.fromBid) {
+      $('wonPlayer').value = prefill.player || '';
+      $('wonCard').value = prefill.card || '';
+      $('wonBid').value = prefill.bid == null ? '' : String(prefill.bid);
+      $('wonItem').value = prefill.itemId || '';
+      $('wonNotes').value = prefill.notes || '';
+      $('wonBuyer').value = 'Jason';
+    } else {
+      $('wonCard').value = ($('bidCardName') && $('bidCardName').value) || ($('decodeTitle') && $('decodeTitle').value) || '';
+      $('wonBid').value = ($('yourBid') && $('yourBid').value) || '';
+      $('wonBuyer').value = window.FlipWho
+        ? window.FlipWho.normalizeWho(localStorage.getItem('fc_who') || 'Jason')
+        : (localStorage.getItem('fc_who') || 'Jason');
+    }
     $('wonShip').value = String(chOpts().ship);
-    $('wonBuyer').value = window.FlipWho
-      ? window.FlipWho.normalizeWho(localStorage.getItem('fc_who') || 'Jason')
-      : (localStorage.getItem('fc_who') || 'Jason');
     sheet.classList.remove('hidden');
     renderWonLanded();
   }
@@ -221,7 +232,19 @@
   if ($('decodeTitle')) $('decodeTitle').addEventListener('input', function () {
     renderDecoder('decodeOut', $('decodeTitle').value);
   });
-  if ($('wonItBtn')) $('wonItBtn').addEventListener('click', openWon);
+  if ($('wonItBtn')) $('wonItBtn').addEventListener('click', function () { openWon(); });
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest && ev.target.closest('[data-won-bid]');
+    if (!btn) return;
+    ev.preventDefault();
+    openWon({
+      fromBid: true,
+      card: btn.dataset.wonTitle || '',
+      bid: btn.dataset.wonUsd || '',
+      itemId: btn.dataset.wonId || '',
+      player: btn.dataset.wonPlayer || ''
+    });
+  });
   if ($('wonBid')) $('wonBid').addEventListener('input', renderWonLanded);
   if ($('wonShip')) $('wonShip').addEventListener('input', renderWonLanded);
   if ($('wonSave')) $('wonSave').addEventListener('click', saveWon);
@@ -235,7 +258,7 @@
     });
   }
 
-  window.FlipExtras = { renderBidLadder: renderBidLadder, renderHomeLadder: renderHomeLadder, staleHtml: staleHtml, syncWins: syncWins };
+  window.FlipExtras = { renderBidLadder: renderBidLadder, renderHomeLadder: renderHomeLadder, staleHtml: staleHtml, syncWins: syncWins, openWon: openWon, renderWon: renderWon };
   renderBidLadder();
   renderHomeLadder();
   syncWins();

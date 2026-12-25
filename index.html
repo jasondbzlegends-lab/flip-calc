@@ -55,15 +55,6 @@
 
   <div class="offline-banner" id="offlineBanner">No signal. Still working, using the last saved dollar rate.</div>
   <div class="share-banner hidden" id="shareBanner">Shared calc - edit anything</div>
-  <aside class="cotd hidden" id="cotdBanner">
-    <button type="button" class="cotd-main" id="cotdOpen">
-      <div class="cotd-kicker">Card of the day</div>
-      <div class="cotd-title" id="cotdTitle"></div>
-      <div class="cotd-buy" id="cotdBuy"></div>
-      <div class="cotd-reason" id="cotdReason"></div>
-    </button>
-    <button type="button" class="cotd-dismiss" id="cotdDismiss" aria-label="Dismiss card of the day">×</button>
-  </aside>
   <div class="toast hidden" id="toast">Link copied</div>
 
   <div class="seg subnav" id="bidSubnav">
@@ -100,8 +91,23 @@
   <section class="panel" id="panel-more" data-panel="more">
     <div class="hero slim">
       <div class="kicker">More</div>
-      <div class="verdict-line">Deals, history, tools and settings.</div>
+      <div class="verdict-line">Today, deals, history, tools and settings.</div>
     </div>
+    <section class="today-block" id="todayBlock">
+      <div class="kicker">Today</div>
+      <aside class="cotd hidden" id="cotdBanner">
+        <button type="button" class="cotd-main" id="cotdOpen">
+          <div class="cotd-kicker">Card of the day</div>
+          <div class="cotd-title" id="cotdTitle"></div>
+          <div class="cotd-buy" id="cotdBuy"></div>
+          <div class="cotd-reason" id="cotdReason"></div>
+        </button>
+        <button type="button" class="cotd-dismiss" id="cotdDismiss" aria-label="Dismiss card of the day">×</button>
+      </aside>
+      <div id="homeAlerts"><div class="skeleton"></div></div>
+      <div class="hidden" id="homeMoney"></div>
+      <div id="homeSellNow"></div>
+    </section>
     <div class="more-list">
       <button type="button" data-tab="deals">Deals</button>
       <button type="button" data-tab="history">History</button>
@@ -112,20 +118,9 @@
 
   <!-- MAX BID -->
   <section class="panel active" id="panel-bid" data-panel="bid">
-    <div class="hero" id="bidHero">
-      <div class="kicker">Max bid</div>
-      <div class="big" id="maxBidOut">–</div>
-      <div class="hero-aud" id="maxBidAud"></div>
-      <div class="hero-sub" id="bidProfitHero">Enter a sold price</div>
-      <div class="verdict-line" id="bidVerdictLine">Profit shows here</div>
-    </div>
-    <div id="bidLadder" class="ladder-wrap"></div>
-    <button type="button" class="btn secondary hidden" id="wonItBtn">Won it</button>
-    <button type="button" class="btn share-btn hidden" id="shareBid">Share</button>
-
-    <label class="field" for="bidCardName">Card name</label>
+    <label class="field top-field" for="bidCardName">Card name</label>
     <input id="bidCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
-    <div class="search-row hidden" id="bidSearchRow">
+    <div class="search-row compact hidden" id="bidSearchRow">
       <button type="button" class="chip" data-search="cardladder">CardLadder</button>
       <button type="button" class="chip" data-search="ebay">eBay sold</button>
       <button type="button" class="chip" data-search="point130">130point</button>
@@ -133,6 +128,15 @@
 
     <label class="field" for="comp1">Sold price (AUD)</label>
     <input id="comp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+
+    <div class="hero compact" id="bidHero">
+      <div class="kicker">Max bid</div>
+      <div class="big" id="maxBidOut">–</div>
+      <div class="hero-aud" id="maxBidAud"></div>
+      <div class="hero-sub" id="bidProfitHero">Enter a sold price</div>
+      <div class="verdict-line" id="bidVerdictLine">Profit shows here</div>
+    </div>
+
     <details class="fold">
       <summary>Comp date and listing title</summary>
       <label class="field" for="compDate">Sale date</label>
@@ -143,40 +147,44 @@
       <input id="decodeTitle" class="text-input" type="text" placeholder="Paste the listing title" autocomplete="off">
       <div id="decodeOut" class="hot-chips"></div>
     </details>
-    <button type="button" class="text-btn" id="moreCompsBtn">Add another sold price</button>
-    <div class="row-2 hidden" id="moreComps">
-      <div>
-        <label class="field" for="comp2">2nd price</label>
-        <input id="comp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+    <details class="fold" id="moreCompsFold">
+      <summary>More sold prices</summary>
+      <button type="button" class="text-btn hidden" id="moreCompsBtn">Add another sold price</button>
+      <div class="row-2" id="moreComps">
+        <div>
+          <label class="field" for="comp2">2nd price</label>
+          <input id="comp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+        </div>
+        <div>
+          <label class="field" for="comp3">3rd price</label>
+          <input id="comp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+        </div>
       </div>
-      <div>
-        <label class="field" for="comp3">3rd price</label>
-        <input id="comp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+    </details>
+
+    <details class="fold" id="bidAdjust">
+      <summary>Sales, platform and condition</summary>
+      <label class="field">Sold in the last 30 days</label>
+      <div class="seg liq-chips" id="sold30Chips">
+        <button type="button" data-sold="0">0</button>
+        <button type="button" data-sold="1">1-2</button>
+        <button type="button" data-sold="3">3-7</button>
+        <button type="button" data-sold="8">8+</button>
       </div>
-    </div>
-
-    <label class="field">Sold in the last 30 days</label>
-    <div class="seg liq-chips" id="sold30Chips">
-      <button type="button" data-sold="0">0</button>
-      <button type="button" data-sold="1">1-2</button>
-      <button type="button" data-sold="3">3-7</button>
-      <button type="button" data-sold="8">8+</button>
-    </div>
-    <div class="liq-row hidden" id="bidLiqRow">
-      <span class="liq-badge" id="bidLiqBadge"></span>
-    </div>
-    <p class="warn hidden" id="bidDeadWarn">Hard to resell: only buy very cheap</p>
-
-    <label class="field">Sell on</label>
-    <div class="seg" id="bidPlat"></div>
-
-    <button type="button" class="toggle" id="flawed" aria-pressed="false">
-      <div>
-        <span>Damaged card</span>
-        <small id="flawHint">Takes 25% off the sold price</small>
+      <div class="liq-row hidden" id="bidLiqRow">
+        <span class="liq-badge" id="bidLiqBadge"></span>
       </div>
-      <span class="switch" aria-hidden="true"></span>
-    </button>
+      <p class="warn hidden" id="bidDeadWarn">Hard to resell: only buy very cheap</p>
+      <label class="field">Sell on</label>
+      <div class="seg" id="bidPlat"></div>
+      <button type="button" class="toggle" id="flawed" aria-pressed="false">
+        <div>
+          <span>Damaged card</span>
+          <small id="flawHint">Takes 25% off the sold price</small>
+        </div>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </details>
 
     <details class="fold" id="bidMore" data-fold="bidMore">
       <summary>More options</summary>
@@ -198,6 +206,11 @@
       <input id="yourBid" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
       <p class="hint" id="yourBidAud"></p>
       <button type="button" class="btn secondary" id="addTrackerFromBid">Add to tracker</button>
+    </details>
+
+    <details class="fold" id="bidLadderFold">
+      <summary>Bid ladder</summary>
+      <div id="bidLadder" class="ladder-wrap"></div>
     </details>
 
     <details class="fold" id="bidDetails" data-fold="bidDetails">
@@ -227,29 +240,26 @@
         <button type="button" data-who="Jason" class="on">Jason</button>
         <button type="button" data-who="Sun">Sun</button>
       </div>
-      <button type="button" class="btn secondary" id="saveCheck">Save this check</button>
+      <div class="save-actions">
+        <button type="button" class="btn secondary" id="saveCheck">Save this check</button>
+        <button type="button" class="btn secondary hidden" id="wonItBtn">Won it</button>
+      </div>
+      <button type="button" class="btn share-btn hidden" id="shareBid">Share</button>
     </div>
-    <section class="home-card">
-      <div class="kicker">Today</div>
-      <div id="homeAlerts"><div class="skeleton"></div></div>
-    </section>
-    <section class="home-card hidden" id="homeMoney"></section>
-    <section class="home-card" id="homeSellNow"></section>
   </section>
 
   <!-- SELL PRICE -->
   <section class="panel" id="panel-sell" data-panel="sell">
-    <div class="hero" id="sellHero">
+    <label class="field top-field" for="sellCardName">Card name</label>
+    <input id="sellCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+    <label class="field" for="paidAud">What you paid (AUD)</label>
+    <input id="paidAud" type="number" inputmode="decimal" placeholder="e.g. 36" autocomplete="off">
+
+    <div class="hero compact" id="sellHero">
       <div class="kicker">List price</div>
       <div class="big" id="sellHeroOut">–</div>
       <div class="hero-sub" id="sellVerdictLine">Enter what you paid</div>
     </div>
-    <button type="button" class="btn share-btn hidden" id="shareSell">Share</button>
-
-    <label class="field" for="sellCardName">Card name</label>
-    <input id="sellCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
-    <label class="field" for="paidAud">What you paid (AUD)</label>
-    <input id="paidAud" type="number" inputmode="decimal" placeholder="e.g. 36" autocomplete="off">
 
     <details class="fold" id="sellMore" data-fold="sellMore">
       <summary>More options</summary>
@@ -283,57 +293,62 @@
         </table>
       </div>
     </details>
+    <button type="button" class="btn share-btn hidden" id="shareSell">Share</button>
   </section>
 
   <!-- SHOW -->
   <section class="panel" id="panel-show" data-panel="show">
-    <div class="hero" id="showHero">
+    <label class="field top-field" for="showCardName">Card name</label>
+    <input id="showCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
+    <label class="field" for="showComp1">Sold price (AUD)</label>
+    <input id="showComp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+
+    <div class="hero compact" id="showHero">
       <div class="kicker">Cash offer</div>
       <div class="big" id="maxCashOut">–</div>
       <div class="hero-aud" id="maxCashUsd"></div>
       <div class="hero-sub" id="showProfitHero">Enter a sold price</div>
       <div class="verdict-line" id="showVerdictLine">Profit shows here</div>
     </div>
-    <button type="button" class="btn share-btn hidden" id="shareShow">Share</button>
 
-    <label class="field" for="showCardName">Card name</label>
-    <input id="showCardName" class="text-input" type="text" placeholder="e.g. Coward Noir /49" autocomplete="off">
-    <label class="field" for="showComp1">Sold price (AUD)</label>
-    <input id="showComp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
-    <button type="button" class="text-btn" id="showMoreCompsBtn">Add another sold price</button>
-    <div class="row-2 hidden" id="showMoreComps">
-      <div>
-        <label class="field" for="showComp2">2nd price</label>
-        <input id="showComp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+    <details class="fold" id="showMoreCompsFold">
+      <summary>More sold prices</summary>
+      <button type="button" class="text-btn hidden" id="showMoreCompsBtn">Add another sold price</button>
+      <div class="row-2" id="showMoreComps">
+        <div>
+          <label class="field" for="showComp2">2nd price</label>
+          <input id="showComp2" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+        </div>
+        <div>
+          <label class="field" for="showComp3">3rd price</label>
+          <input id="showComp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+        </div>
       </div>
-      <div>
-        <label class="field" for="showComp3">3rd price</label>
-        <input id="showComp3" type="number" inputmode="decimal" placeholder="optional" autocomplete="off">
+    </details>
+
+    <details class="fold" id="showAdjust">
+      <summary>Sales, platform and condition</summary>
+      <label class="field">Sold in the last 30 days</label>
+      <div class="seg liq-chips" id="showSold30Chips">
+        <button type="button" data-sold="0">0</button>
+        <button type="button" data-sold="1">1-2</button>
+        <button type="button" data-sold="3">3-7</button>
+        <button type="button" data-sold="8">8+</button>
       </div>
-    </div>
-
-    <label class="field">Sold in the last 30 days</label>
-    <div class="seg liq-chips" id="showSold30Chips">
-      <button type="button" data-sold="0">0</button>
-      <button type="button" data-sold="1">1-2</button>
-      <button type="button" data-sold="3">3-7</button>
-      <button type="button" data-sold="8">8+</button>
-    </div>
-    <div class="liq-row hidden" id="showLiqRow">
-      <span class="liq-badge" id="showLiqBadge"></span>
-    </div>
-    <p class="warn hidden" id="showDeadWarn">Hard to resell: only buy very cheap</p>
-
-    <label class="field">Sell on</label>
-    <div class="seg" id="showPlat"></div>
-
-    <button type="button" class="toggle" id="showFlawed" aria-pressed="false">
-      <div>
-        <span>Damaged card</span>
-        <small>Takes 25% off the sold price</small>
+      <div class="liq-row hidden" id="showLiqRow">
+        <span class="liq-badge" id="showLiqBadge"></span>
       </div>
-      <span class="switch" aria-hidden="true"></span>
-    </button>
+      <p class="warn hidden" id="showDeadWarn">Hard to resell: only buy very cheap</p>
+      <label class="field">Sell on</label>
+      <div class="seg" id="showPlat"></div>
+      <button type="button" class="toggle" id="showFlawed" aria-pressed="false">
+        <div>
+          <span>Damaged card</span>
+          <small>Takes 25% off the sold price</small>
+        </div>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </details>
 
     <details class="fold" id="showMore" data-fold="showMore">
       <summary>More options</summary>
@@ -358,6 +373,7 @@
       </div>
       <div class="quiet" id="offerRows"><p class="hint">Enter a sold price.</p></div>
     </details>
+    <button type="button" class="btn share-btn hidden" id="shareShow">Share</button>
   </section>
 
   <!-- HISTORY -->
@@ -519,12 +535,14 @@
   </section>
 
   <section class="panel" id="panel-scan" data-panel="scan">
-    <div class="hero slim">
-      <div class="kicker">Live Scan</div>
-      <div class="verdict-line" id="scanUpdated">Live Scan</div>
+    <div class="screen-head">
+      <div>
+        <div class="kicker">Live Scan</div>
+        <div class="verdict-line" id="scanUpdated">Live Scan</div>
+      </div>
+      <button type="button" class="btn secondary compact-btn" id="scanRefresh">Refresh</button>
     </div>
-    <button type="button" class="btn secondary" id="scanRefresh">Refresh</button>
-    <div class="seg" style="margin-top:8px">
+    <div class="seg compact-seg">
       <button type="button" class="chip on" data-scan-filter="all">All</button>
       <button type="button" class="chip" data-scan-filter="look">LOOK / WATCH</button>
     </div>
@@ -532,11 +550,13 @@
   </section>
 
   <section class="panel" id="panel-bids" data-panel="bids">
-    <div class="hero slim">
-      <div class="kicker">My Bids</div>
-      <div class="verdict-line" id="bidsUpdated">My Bids</div>
+    <div class="screen-head">
+      <div>
+        <div class="kicker">My Bids</div>
+        <div class="verdict-line" id="bidsUpdated">My Bids</div>
+      </div>
+      <button type="button" class="btn secondary compact-btn" id="bidsRefresh">Refresh</button>
     </div>
-    <button type="button" class="btn secondary" id="bidsRefresh">Refresh</button>
     <div id="bidsList"><div class="skeleton"></div><div class="skeleton"></div></div>
   </section>
 

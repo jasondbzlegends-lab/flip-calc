@@ -198,6 +198,7 @@ if (typeof document !== 'undefined') {
     }
 
     function renderQuick() {
+      if (!$('homeMv') || !$('homeBidOut')) return;
       var mv = $('homeMv').value;
       var box = $('homeBidOut');
       if (!(parseFloat(mv) > 0)) {
@@ -221,6 +222,7 @@ if (typeof document !== 'undefined') {
 
     function renderAlerts() {
       var box = $('homeAlerts');
+      if (!box) return;
       if (!feedKey()) {
         box.innerHTML = '<p class="hint">Add the private feed key in Settings to see today’s alerts.</p>';
         setUnread(false);
@@ -293,7 +295,7 @@ if (typeof document !== 'undefined') {
     }
 
     function setUnread(on) {
-      var btn = document.querySelector('.nav [data-tab="bid"]');
+      var btn = document.querySelector('.nav [data-tab="more"]');
       if (btn) btn.classList.toggle('has-unread', !!on);
     }
 
@@ -311,6 +313,7 @@ if (typeof document !== 'undefined') {
       var raw = loadJson('fc_cotd', null);
       var cotd = window.FlipCotd ? window.FlipCotd.normalizeCotd(raw) : null;
       var box = $('homeCotd');
+      if (!box) return;
       if (!cotd || !window.FlipCotd.shouldShow(cotd, '', new Date())) {
         box.innerHTML = '<div class="empty-card">No card of the day right now.</div>';
         return;
@@ -338,6 +341,7 @@ if (typeof document !== 'undefined') {
     function renderHot() {
       var data = window.FlipHotList ? window.FlipHotList.normalizeHotList(loadJson('fc_hotlist', null)) : null;
       var box = $('homeHot');
+      if (!box) return;
       var players = data && data.players ? data.players.slice(0, 3) : [];
       if (!players.length) {
         box.innerHTML = '<div class="empty-card">Hot list will show here after it loads.</div>';
@@ -358,6 +362,7 @@ if (typeof document !== 'undefined') {
 
     function renderMoney() {
       var box = $('homeMoney');
+      if (!box) return;
       if (!feedKey()) {
         box.innerHTML = '';
         box.classList.add('hidden');
@@ -380,6 +385,7 @@ if (typeof document !== 'undefined') {
 
     function renderSellNow() {
       var box = $('homeSellNow');
+      if (!box) return;
       var day = new Date().getDay();
       if (day !== 0 && day !== 1) {
         box.classList.add('hidden');
@@ -439,8 +445,8 @@ if (typeof document !== 'undefined') {
       return Promise.all(jobs).then(renderAll);
     }
 
-    $('homeMv').addEventListener('input', renderQuick);
-    $('homeFullCalc').addEventListener('click', function () {
+    if ($('homeMv')) $('homeMv').addEventListener('input', renderQuick);
+    if ($('homeFullCalc')) $('homeFullCalc').addEventListener('click', function () {
       var bidTab = document.querySelector('[data-tab="bid"]');
       if (bidTab) bidTab.click();
       var comp = document.getElementById('comp1');
@@ -449,19 +455,22 @@ if (typeof document !== 'undefined') {
         comp.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
-    $('homeRefresh').addEventListener('click', function () { refresh(); });
+    if ($('homeRefresh')) $('homeRefresh').addEventListener('click', function () { refresh(); });
 
     var startY = 0;
     var home = $('panel-home');
-    home.addEventListener('touchstart', function (ev) {
-      startY = ev.touches[0].clientY;
-    }, { passive: true });
-    home.addEventListener('touchend', function (ev) {
-      if (window.scrollY > 0) return;
-      if (ev.changedTouches[0].clientY - startY > 70) refresh();
-    }, { passive: true });
+    if (home) {
+      home.addEventListener('touchstart', function (ev) {
+        startY = ev.touches[0].clientY;
+      }, { passive: true });
+      home.addEventListener('touchend', function (ev) {
+        if (window.scrollY > 0) return;
+        if (ev.changedTouches[0].clientY - startY > 70) refresh();
+      }, { passive: true });
+    }
 
-    document.querySelector('.nav [data-tab="bid"]').addEventListener('click', function () {
+    var moreTab = document.querySelector('.nav [data-tab="more"]');
+    if (moreTab) moreTab.addEventListener('click', function () {
       markSeen();
     });
 

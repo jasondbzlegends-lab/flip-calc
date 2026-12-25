@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.0 — 25 Dec 2026
+
+- Won it now sits next to Save this check, and each My Bids card can open the same win sheet.
+- Bid, Sell and Show start with the inputs and a compact result. Today lives on More.
+
 ## 2.7.0 — 25 Dec 2026
 
 - The second person label is now Sun. Older saved checks that said H still show as Sun.

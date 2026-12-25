@@ -311,11 +311,13 @@
     if (form.showSold30 != null) $('showSold30').value = form.showSold30;
     if (form.comp2 || form.comp3) {
       $('moreComps').classList.remove('hidden');
-      $('moreCompsBtn').classList.add('hidden');
+      if ($('moreCompsBtn')) $('moreCompsBtn').classList.add('hidden');
+      if ($('moreCompsFold')) $('moreCompsFold').open = true;
     }
     if (form.showComp2 || form.showComp3) {
       $('showMoreComps').classList.remove('hidden');
-      $('showMoreCompsBtn').classList.add('hidden');
+      if ($('showMoreCompsBtn')) $('showMoreCompsBtn').classList.add('hidden');
+      if ($('showMoreCompsFold')) $('showMoreCompsFold').open = true;
     }
     setToggle($('flawed'), flawed);
     setToggle($('showFlawed'), showFlawed);
@@ -515,7 +517,8 @@
       $('showComp3').value = state.c3;
       if (state.c2 || state.c3) {
         $('showMoreComps').classList.remove('hidden');
-        $('showMoreCompsBtn').classList.add('hidden');
+        if ($('showMoreCompsBtn')) $('showMoreCompsBtn').classList.add('hidden');
+        if ($('showMoreCompsFold')) $('showMoreCompsFold').open = true;
       }
       if (state.ask) $('showMore').open = true;
       showFlawed = !!state.flawed;
@@ -529,7 +532,8 @@
       $('comp3').value = state.c3;
       if (state.c2 || state.c3) {
         $('moreComps').classList.remove('hidden');
-        $('moreCompsBtn').classList.add('hidden');
+        if ($('moreCompsBtn')) $('moreCompsBtn').classList.add('hidden');
+        if ($('moreCompsFold')) $('moreCompsFold').open = true;
       }
       if (state.bid || (state.cards && state.cards !== '1') || state.parcel) $('bidMore').open = true;
       flawed = !!state.flawed;
@@ -609,6 +613,7 @@
       renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
       updateShareButtons();
       renderShareBanner();
+      if (window.FlipExtras && window.FlipExtras.renderWon) window.FlipExtras.renderWon();
       return;
     }
 
@@ -670,6 +675,7 @@
     }
     updateShareButtons();
     renderShareBanner();
+    if (window.FlipExtras && window.FlipExtras.renderWon) window.FlipExtras.renderWon();
   }
 
   function calcSell() {
@@ -1002,8 +1008,8 @@
     if ($('moreBack')) $('moreBack').classList.toggle('hidden', !(resolved.group === 'more' && resolved.panel !== 'more'));
     $('clearBtn').style.visibility = (resolved.panel === 'bid' || resolved.panel === 'sell' || resolved.panel === 'show') ? 'visible' : 'hidden';
     document.body.classList.remove('on-home');
-    if ($('homeRefresh')) $('homeRefresh').hidden = resolved.panel !== 'bid';
-    if ($('homeHelp')) $('homeHelp').hidden = resolved.group !== 'bid';
+    if ($('homeRefresh')) $('homeRefresh').hidden = resolved.panel !== 'more';
+    if ($('homeHelp')) $('homeHelp').hidden = resolved.group !== 'bid' && resolved.panel !== 'more';
     if (resolved.panel === 'history') renderHistory();
     window.scrollTo(0, 0);
   }
