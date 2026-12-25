@@ -275,7 +275,7 @@ if (typeof document !== 'undefined') {
     }
 
     function setUnread(on) {
-      var btn = document.querySelector('[data-tab="home"]');
+      var btn = document.querySelector('.nav [data-tab="bid"]');
       if (btn) btn.classList.toggle('has-unread', !!on);
     }
 
@@ -443,7 +443,7 @@ if (typeof document !== 'undefined') {
       if (ev.changedTouches[0].clientY - startY > 70) refresh();
     }, { passive: true });
 
-    document.querySelector('[data-tab="home"]').addEventListener('click', function () {
+    document.querySelector('.nav [data-tab="bid"]').addEventListener('click', function () {
       markSeen();
     });
 

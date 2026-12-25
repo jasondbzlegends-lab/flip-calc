@@ -44,6 +44,8 @@ jobs:
         run: node tests/extras.test.js
       - name: Run scan tests
         run: node tests/scan.test.js
+      - name: Run nav tests
+        run: node tests/nav.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

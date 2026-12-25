@@ -8,7 +8,7 @@
   var startX = 0;
 
   var SLIDES = [
-    { title: 'Home', body: 'Start on Home. Type a market value for a quick max bid, then check today’s alerts.' },
+    { title: 'Bid', body: 'Start on Bid. Type a sold price for a max bid, then check Live Scan, Hot list and today’s alerts.' },
     { title: 'Max Bid', body: 'Type a sold price. The big number is the most you should bid, after fees.' },
     { title: 'Hot and Card of the day', body: 'Hot lists players worth a look. Card of the day sits at the top and opens that card.' },
     { title: 'Tools', body: 'Lot splits, grading, eBay US buys, the profit tracker and show tools live here.' },

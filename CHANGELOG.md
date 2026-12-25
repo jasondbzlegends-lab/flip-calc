@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 — 25 Dec 2026
+
+- The bottom bar is now Bid, My Bids, Sell and More. Older tab names still open the same screens.
+
 ## 2.3.0 — 25 Dec 2026
 
 - Live Scan and My Bids tabs read scan.json and bids.json from the private gist.

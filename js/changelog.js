@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.3.0';
+  var APP_VERSION = '2.4.0';
   var CHANGELOG = [
+    {
+      version: '2.4.0',
+      date: '25 Dec 2026',
+      items: [
+        'The bottom bar is now Bid, My Bids, Sell and More. Older tab names still open the same screens.'
+      ]
+    },
     {
       version: '2.3.0',
       date: '25 Dec 2026',

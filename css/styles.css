@@ -853,14 +853,28 @@ th { color: var(--muted); font-size: 13px; font-weight: 800; }
   grid-template-columns: repeat(4, 1fr);
 }
 .nav button {
-  min-height: 56px;
+  min-height: 64px;
   border: 0;
   border-radius: 12px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
-  padding: 6px 2px;
+  padding: 8px 4px;
+}
+.subnav { margin: 0 0 12px; }
+.subnav button { flex: 1; min-height: 48px; font-size: 14px; }
+.more-list { display: grid; gap: 10px; margin-top: 12px; }
+.more-list button {
+  min-height: 64px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--bg-chip);
+  color: var(--text);
+  text-align: left;
+  padding: 14px 16px;
+  font-size: 18px;
+  font-weight: 800;
 }
 .search-row { display: flex; gap: 8px; margin-top: 8px; }
 .search-row .chip { flex: 1; min-height: 48px; font-size: 13px; }

@@ -66,7 +66,19 @@
   </aside>
   <div class="toast hidden" id="toast">Link copied</div>
 
-  <section class="panel active" id="panel-home" data-panel="home">
+  <div class="seg subnav" id="bidSubnav">
+    <button type="button" class="on" data-tab="bid">Calculator</button>
+    <button type="button" data-tab="scan">Live Scan</button>
+    <button type="button" data-tab="hot">Hot list</button>
+  </div>
+  <div class="seg subnav hidden" id="sellSubnav">
+    <button type="button" class="on" data-tab="sell">List price</button>
+    <button type="button" data-tab="stock">Stock</button>
+    <button type="button" data-tab="show">Show sales</button>
+  </div>
+  <button type="button" class="text-btn hidden" id="moreBack">Back to More</button>
+
+  <section class="panel hidden" id="panel-home" data-panel="home">
     <section class="home-card home-quick">
       <div class="kicker">Quick bid</div>
       <label class="field" for="homeMv">Market value (AUD)</label>
@@ -76,10 +88,6 @@
       <div id="homeLadder" class="ladder-wrap"></div>
     </section>
     <section class="home-card">
-      <div class="kicker">Today</div>
-      <div id="homeAlerts"><div class="skeleton"></div></div>
-    </section>
-    <section class="home-card">
       <div class="kicker">Card of the day</div>
       <div id="homeCotd"><div class="skeleton"></div></div>
     </section>
@@ -87,12 +95,23 @@
       <div class="kicker">Hot right now</div>
       <div id="homeHot"><div class="skeleton"></div></div>
     </section>
-    <section class="home-card hidden" id="homeMoney"></section>
-    <section class="home-card" id="homeSellNow"></section>
+  </section>
+
+  <section class="panel" id="panel-more" data-panel="more">
+    <div class="hero slim">
+      <div class="kicker">More</div>
+      <div class="verdict-line">Deals, history, tools and settings.</div>
+    </div>
+    <div class="more-list">
+      <button type="button" data-tab="deals">Deals</button>
+      <button type="button" data-tab="history">History</button>
+      <button type="button" data-tab="tools">Tools</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </div>
   </section>
 
   <!-- MAX BID -->
-  <section class="panel" id="panel-bid" data-panel="bid">
+  <section class="panel active" id="panel-bid" data-panel="bid">
     <div class="hero" id="bidHero">
       <div class="kicker">Max bid</div>
       <div class="big" id="maxBidOut">–</div>
@@ -210,6 +229,12 @@
       </div>
       <button type="button" class="btn secondary" id="saveCheck">Save this check</button>
     </div>
+    <section class="home-card">
+      <div class="kicker">Today</div>
+      <div id="homeAlerts"><div class="skeleton"></div></div>
+    </section>
+    <section class="home-card hidden" id="homeMoney"></section>
+    <section class="home-card" id="homeSellNow"></section>
   </section>
 
   <!-- SELL PRICE -->
@@ -527,19 +552,22 @@
   <div class="nav-dock" id="navDock">
     <button type="button" class="nav-handle" id="navHandle" aria-expanded="true" aria-controls="mainNav" aria-label="Hide tab bar"></button>
     <nav class="nav" id="mainNav" aria-label="Main">
-      <button type="button" class="on" data-tab="home">Home</button>
-      <button type="button" data-tab="bid">Max Bid</button>
+      <button type="button" class="on" data-tab="bid">Bid</button>
+      <button type="button" data-tab="bids">My Bids</button>
       <button type="button" data-tab="sell">Sell</button>
-      <button type="button" data-tab="show">Show</button>
-      <button type="button" data-tab="hot">Hot</button>
-      <button type="button" data-tab="scan">Scan</button>
-      <button type="button" data-tab="bids">Bids</button>
-      <button type="button" data-tab="tools">Tools</button>
-      <button type="button" class="private-tab hidden" data-tab="stock">Stock</button>
-      <button type="button" class="private-tab hidden" data-tab="deals">Deals</button>
-      <button type="button" data-tab="history">History</button>
-      <button type="button" data-tab="settings">Settings</button>
+      <button type="button" data-tab="more">More</button>
     </nav>
+    <div class="hidden" id="legacyTabs">
+      <button type="button" data-tab="home">Home</button>
+      <button type="button" data-tab="scan">Scan</button>
+      <button type="button" data-tab="hot">Hot</button>
+      <button type="button" data-tab="stock">Stock</button>
+      <button type="button" data-tab="show">Show</button>
+      <button type="button" data-tab="deals">Deals</button>
+      <button type="button" data-tab="history">History</button>
+      <button type="button" data-tab="tools">Tools</button>
+      <button type="button" data-tab="settings">Settings</button>
+    </div>
   </div>
   <button type="button" class="nav-pill hidden" id="navPill" aria-label="Show tab bar"></button>
 
@@ -593,6 +621,7 @@
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/haptics.js"></script>
+  <script src="js/navmap.js"></script>
   <script src="js/app.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/private.js"></script>

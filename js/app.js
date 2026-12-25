@@ -965,25 +965,41 @@
   }
 
   function setTab(name) {
-    activeTab = name;
+    var resolved = window.FlipNavMap ? window.FlipNavMap.resolveTab(name) : { main: name, panel: name, group: name, sub: name };
+    activeTab = resolved.panel;
     document.querySelectorAll('.panel').forEach(function (p) {
-      p.classList.toggle('active', p.dataset.panel === name);
+      p.classList.toggle('active', p.dataset.panel === resolved.panel);
     });
     document.querySelectorAll('.nav button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.tab === name);
+      b.classList.toggle('on', b.dataset.tab === resolved.main);
     });
-    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot' || name === 'home' || name === 'scan' || name === 'bids') ? 'hidden' : 'visible';
-    document.body.classList.toggle('on-home', name === 'home');
-    if ($('homeRefresh')) $('homeRefresh').hidden = name !== 'home';
-    if ($('homeHelp')) $('homeHelp').hidden = name !== 'home';
-    if (name === 'history') renderHistory();
+    if ($('bidSubnav')) {
+      $('bidSubnav').classList.toggle('hidden', resolved.group !== 'bid');
+      $('bidSubnav').querySelectorAll('[data-tab]').forEach(function (b) {
+        var want = resolved.sub === 'calc' ? 'bid' : resolved.sub;
+        b.classList.toggle('on', b.dataset.tab === want);
+      });
+    }
+    if ($('sellSubnav')) {
+      $('sellSubnav').classList.toggle('hidden', resolved.group !== 'sell');
+      $('sellSubnav').querySelectorAll('[data-tab]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.tab === resolved.panel);
+      });
+    }
+    if ($('moreBack')) $('moreBack').classList.toggle('hidden', !(resolved.group === 'more' && resolved.panel !== 'more'));
+    $('clearBtn').style.visibility = (resolved.panel === 'bid' || resolved.panel === 'sell' || resolved.panel === 'show') ? 'visible' : 'hidden';
+    document.body.classList.remove('on-home');
+    if ($('homeRefresh')) $('homeRefresh').hidden = resolved.panel !== 'bid';
+    if ($('homeHelp')) $('homeHelp').hidden = resolved.group !== 'bid';
+    if (resolved.panel === 'history') renderHistory();
     window.scrollTo(0, 0);
   }
 
   function bind() {
-    document.querySelectorAll('.nav button').forEach(function (b) {
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.addEventListener('click', function () { setTab(b.dataset.tab); });
     });
+    if ($('moreBack')) $('moreBack').addEventListener('click', function () { setTab('more'); });
 
     ['comp1', 'comp2', 'comp3', 'cardsInOrder', 'parcelCards', 'parcelAud', 'yourBid', 'sold30'].forEach(function (id) {
       $(id).addEventListener('input', calcBid);
@@ -1149,8 +1165,8 @@
     navigator.serviceWorker.register('./sw.js').catch(function () {});
   }
 
-  if ($('clearBtn')) $('clearBtn').style.visibility = 'hidden';
-  document.body.classList.add('on-home');
+  if ($('clearBtn')) $('clearBtn').style.visibility = 'visible';
+  document.body.classList.remove('on-home');
   if (window.FlipTheme) window.FlipTheme.apply();
   restoreForm();
   fillPlatformButtons();
@@ -1160,6 +1176,7 @@
   if (settings.fxSource === 'live') settings.fxSource = 'saved';
   persistSettings();
   applySharedHash();
+  if (!location.hash) setTab('bid');
   recalcAll();
   renderHistory();
   fetchFx();
