@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0 — 25 Dec 2026
+
+- The tab bar stays steady at the bottom of a long list.
+- If the Card Hobby app does not open, the website opens in a new tab and FlipCalc stays put.
+- Scan cards keep Open in app and Web easy to tap, including after an auction ends.
+
 ## 2.8.0 — 25 Dec 2026
 
 - Won it now sits next to Save this check, and each My Bids card can open the same win sheet.

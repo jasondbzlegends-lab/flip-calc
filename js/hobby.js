@@ -45,7 +45,7 @@
     }
     return '<span class="hobby-links">' +
       '<button type="button" class="hobby-app" data-hobby-open="' + escapeAttr(itemId) + '" data-hobby-web="' + escapeAttr(web) + '">Open in app</button>' +
-      '<a class="hobby-web" href="' + escapeAttr(web) + '" target="_blank" rel="noopener">Web</a>' +
+      '<a class="hobby-web" href="' + escapeAttr(web) + '" target="_blank" rel="noopener noreferrer">Web</a>' +
       '</span>';
   }
 
@@ -55,16 +55,23 @@
     var app = appUrl(id);
     var useApp = options.preferApp !== false && !!app;
     if (!useApp) {
-      if (web && typeof window !== 'undefined') window.open(web, '_blank', 'noopener');
+      if (web && typeof window !== 'undefined') window.open(web, '_blank', 'noopener,noreferrer');
       return { mode: 'web', web: web, app: app };
     }
     if (typeof window === 'undefined') return { mode: 'app', web: web, app: app };
     var done = false;
+    var fallbackWin = null;
+    try { fallbackWin = window.open('about:blank', '_blank'); } catch (e) { fallbackWin = null; }
     function cancel() {
       done = true;
     }
     function onHide() {
       if (document.hidden) cancel();
+    }
+    function closeFallback() {
+      if (fallbackWin && !fallbackWin.closed) {
+        try { fallbackWin.close(); } catch (e) {}
+      }
     }
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', cancel);
@@ -72,8 +79,20 @@
     window.setTimeout(function () {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', cancel);
-      if (done || document.hidden) return;
-      if (web) window.location.href = web;
+      if (done || document.hidden) {
+        closeFallback();
+        return;
+      }
+      if (!web) {
+        closeFallback();
+        return;
+      }
+      if (fallbackWin && !fallbackWin.closed) {
+        try { fallbackWin.opener = null; } catch (e) {}
+        fallbackWin.location.href = web;
+        return;
+      }
+      window.open(web, '_blank', 'noopener,noreferrer');
     }, options.delayMs == null ? 1500 : options.delayMs);
     return { mode: 'app', web: web, app: app };
   }

@@ -27,7 +27,8 @@
     'fc_alerts_dismissed',
     'fc_alerts_seen',
     'fc_feed_scan',
-    'fc_feed_bids'
+    'fc_feed_bids',
+    'fc_tab'
   ];
 
   function backupName(now) {

@@ -986,6 +986,7 @@
   function setTab(name) {
     var resolved = window.FlipNavMap ? window.FlipNavMap.resolveTab(name) : { main: name, panel: name, group: name, sub: name };
     activeTab = resolved.panel;
+    localStorage.setItem('fc_tab', resolved.panel);
     document.querySelectorAll('.panel').forEach(function (p) {
       p.classList.toggle('active', p.dataset.panel === resolved.panel);
     });
@@ -1200,7 +1201,7 @@
   if (settings.fxSource === 'live') settings.fxSource = 'saved';
   persistSettings();
   applySharedHash();
-  if (!location.hash) setTab('bid');
+  if (!location.hash) setTab(localStorage.getItem('fc_tab') || 'bid');
   recalcAll();
   renderHistory();
   fetchFx();

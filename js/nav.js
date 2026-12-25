@@ -10,6 +10,9 @@
   var autoHidden = false;
   var lastY = window.scrollY || 0;
   var ticking = false;
+  var ignoreScrollUntil = 0;
+  var HIDE_DELTA = 28;
+  var SHOW_DELTA = 28;
 
   function away() {
     return collapsed || autoHidden;
@@ -20,14 +23,21 @@
     document.documentElement.style.setProperty('--nav-h', height + 'px');
   }
 
+  function nearBottom(y) {
+    var max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+    return y >= max - 32;
+  }
+
   function render() {
     var hidden = away();
+    var wasAway = dock.classList.contains('away');
     dock.classList.toggle('away', hidden);
     document.body.classList.toggle('nav-away', hidden);
     pill.classList.toggle('hidden', !hidden);
     handle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
     handle.setAttribute('aria-label', hidden ? 'Show tab bar' : 'Hide tab bar');
     measure();
+    if (wasAway !== hidden) ignoreScrollUntil = Date.now() + 400;
   }
 
   function setCollapsed(on) {
@@ -50,9 +60,14 @@
     window.requestAnimationFrame(function () {
       var y = window.scrollY || 0;
       var delta = y - lastY;
-      if (!collapsed) {
-        if (delta > 8 && y > 24) autoHidden = true;
-        else if (delta < -8) autoHidden = false;
+      if (!collapsed && Date.now() >= ignoreScrollUntil) {
+        if (nearBottom(y)) {
+          lastY = y;
+          ticking = false;
+          return;
+        }
+        if (delta > HIDE_DELTA && y > 48) autoHidden = true;
+        else if (delta < -SHOW_DELTA) autoHidden = false;
         render();
       }
       lastY = y;

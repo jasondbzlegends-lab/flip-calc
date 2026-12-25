@@ -55,6 +55,13 @@ check('on-device scan max bid uses the stated Card Hobby formula', () => {
   assert.ok(S.itemUrl('10001').includes('/market/item/10001'));
 });
 
+check('scan titles drop a repeated player name', () => {
+  const parts = S.scanTitleParts('Dylan Harper', 'Dylan Harper 2025-26 Stadium Club Chrome Members Only RC Auto Green /99');
+  assert.strictEqual(parts.heading, 'Dylan Harper');
+  assert.strictEqual(parts.detail, '2025-26 Stadium Club Chrome Members Only RC Auto Green /99');
+  assert.strictEqual(S.scanTitleParts('', 'Just a title').heading, 'Just a title');
+});
+
 check('private gist urls point at scan.json and bids.json', () => {
   const key = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
   assert.ok(F.feedUrl(key, 'scan', '9').includes('/raw/scan.json?t=9'));

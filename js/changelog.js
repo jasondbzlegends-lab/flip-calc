@@ -7,8 +7,17 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.8.0';
+  var APP_VERSION = '2.9.0';
   var CHANGELOG = [
+    {
+      version: '2.9.0',
+      date: '25 Dec 2026',
+      items: [
+        'The tab bar stays steady at the bottom of a long list.',
+        'If the Card Hobby app does not open, the website opens in a new tab and FlipCalc stays put.',
+        'Scan cards keep Open in app and Web easy to tap, including after an auction ends.'
+      ]
+    },
     {
       version: '2.8.0',
       date: '25 Dec 2026',

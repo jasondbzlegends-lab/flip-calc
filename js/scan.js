@@ -155,6 +155,18 @@
     return 'https://www.cardhobby.com.cn/market/item/' + encodeURIComponent(String(id || ''));
   }
 
+  function scanTitleParts(player, title) {
+    var name = String(player || '').trim();
+    var full = String(title || '').trim();
+    if (!name) return { heading: full || 'Card', detail: '' };
+    var detail = full;
+    if (full && full.toLowerCase().indexOf(name.toLowerCase()) === 0) {
+      detail = full.slice(name.length).replace(/^[\s,.:;\-–]+/, '');
+    }
+    if (!detail || detail.toLowerCase() === name.toLowerCase()) detail = '';
+    return { heading: name, detail: detail };
+  }
+
   return {
     parseScan: parseScan,
     parseBids: parseBids,
@@ -164,7 +176,8 @@
     lookWatchOnly: lookWatchOnly,
     headroom: headroom,
     scanMaxBid: scanMaxBid,
-    itemUrl: itemUrl
+    itemUrl: itemUrl,
+    scanTitleParts: scanTitleParts
   };
 });
 
@@ -265,13 +278,14 @@ if (typeof document !== 'undefined') {
       }
       return items.map(function (item) {
         var over = S.ended(item.end, now);
+        var parts = S.scanTitleParts(item.player, item.title);
         return '<article class="scan-card' + (over ? ' ended' : '') + '" data-scan-id="' + escapeHtml(item.id) + '">' +
           '<div class="scan-top">' +
           '<span class="scan-badge ' + escapeHtml(item.verdict) + '">' + escapeHtml(item.verdict) + '</span>' +
           '<span class="scan-count" data-end="' + escapeHtml(item.end) + '">' + escapeHtml(S.countdown(item.end, now)) + '</span>' +
           '</div>' +
-          '<div class="stock-name">' + escapeHtml(item.player || item.title || 'Card') + '</div>' +
-          '<div class="stock-meta">' + escapeHtml(item.title) + '</div>' +
+          '<div class="stock-name">' + escapeHtml(parts.heading) + '</div>' +
+          (parts.detail ? '<div class="stock-meta">' + escapeHtml(parts.detail) + '</div>' : '') +
           (item.buyer ? '<div class="stock-meta">' + escapeHtml(item.buyer) + '</div>' : '') +
           '<div class="stock-meta">Max bid</div>' +
           '<div class="scan-max">' + moneyUsd(item.max_bid_usd) + '</div>' +

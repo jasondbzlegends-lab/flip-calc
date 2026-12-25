@@ -30,6 +30,7 @@ check('open-in-app defaults on and can be turned off', () => {
   const html = H.linksHtml('162944021');
   assert.ok(html.includes('Open in app'));
   assert.ok(html.includes('>Web</a>'));
+  assert.ok(html.includes('class="hobby-web"'));
   assert.ok(html.includes('data-hobby-open="162944021"'));
 });
 
