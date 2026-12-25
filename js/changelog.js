@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.6.0';
+  var APP_VERSION = '2.7.0';
   var CHANGELOG = [
+    {
+      version: '2.7.0',
+      date: '25 Dec 2026',
+      items: [
+        'The second person label is now Sun. Older saved checks that said H still show as Sun.'
+      ]
+    },
     {
       version: '2.6.0',
       date: '25 Dec 2026',

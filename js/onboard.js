@@ -33,7 +33,7 @@
     lot: 'Split a lot price across cards by their sold prices.',
     grade: 'Compare selling raw with the expected result after grading costs.',
     ebayus: 'Work out the landed cost of an eBay US buy, including GST.',
-    tracker: 'Record buys and sales for Jason and H. CSV export stays here.',
+    tracker: 'Record buys and sales for Jason and Sun. CSV export stays here.',
     offer: 'Opening offer, counter and walk-away price from the sold price.',
     stack: 'Check a pile of show cards as Buy, Thin or Pass.',
     breakeven: 'The lowest list price that gets your money back after fees.',

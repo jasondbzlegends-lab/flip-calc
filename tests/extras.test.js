@@ -48,7 +48,8 @@ check('stale comps and wins schema stay explicit', () => {
   const win = W.normalizeWin({ buyer: 'H', bidUSD: 20, shipUSD: 2.72, itemId: '123' });
   assert.strictEqual(win.feePct, 5);
   assert.strictEqual(win.imported, false);
-  assert.strictEqual(win.buyer, 'H');
+  assert.strictEqual(win.buyer, 'Sun');
+  assert.strictEqual(W.normalizeWin({ buyer: 'Sun' }).buyer, 'Sun');
   assert.ok(Math.abs(W.landedAud(win, 1.5206) - ((20 + 2.72) * 1.05 + 1.75) * 1.5206) < 1e-9);
 });
 

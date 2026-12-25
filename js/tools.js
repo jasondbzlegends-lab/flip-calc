@@ -12,7 +12,7 @@
     { id: 'upside', name: 'Grading upside', blurb: 'Gamble estimate' },
     { id: 'decode', name: 'Title decoder', blurb: 'Card Hobby titles' },
     { id: 'ebayus', name: 'eBay US buy', blurb: 'Landed cost with GST' },
-    { id: 'tracker', name: 'Profit tracker', blurb: 'Jason and H totals' },
+    { id: 'tracker', name: 'Profit tracker', blurb: 'Jason and Sun totals' },
     { id: 'offer', name: 'Offer helper', blurb: 'Open, counter, walk away' },
     { id: 'stack', name: 'Show stack', blurb: 'Buy, Thin or Pass' },
     { id: 'breakeven', name: 'Break-even sell', blurb: 'Min list price' },
@@ -152,7 +152,7 @@
     return '<h2>Profit tracker</h2>' +
       '<label class="field">Card name</label><input id="tName" class="text-input" type="text">' +
       '<label class="field">Buy cost (AUD)</label><input id="tBuy" type="number" inputmode="decimal">' +
-      '<div class="seg" style="margin-top:8px"><button type="button" class="chip on" data-person="Jason">Jason</button><button type="button" class="chip" data-person="H">H</button></div>' +
+      '<div class="seg" style="margin-top:8px"><button type="button" class="chip on" data-person="Jason">Jason</button><button type="button" class="chip" data-person="Sun">Sun</button></div>' +
       '<details class="fold"><summary>More options</summary>' +
       '<label class="field">Sale price (AUD)</label><input id="tSale" type="number" inputmode="decimal">' +
       platformSelect('tPlat', 'whatnot') +
@@ -374,9 +374,17 @@
     if (id === 'tracker') renderTracker();
   }
 
+  function personName(value) {
+    return window.FlipWho ? window.FlipWho.normalizeWho(value) : (value || 'Jason');
+  }
+
   function flips() {
     var rows = loadJson(STORE_FLIPS, []);
-    return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows)) return [];
+    return rows.map(function (row) {
+      if (row && typeof row === 'object') row.person = personName(row.person);
+      return row;
+    });
   }
 
   function bindTracker() {
@@ -385,7 +393,7 @@
     $('tDate').value = new Date().toISOString().slice(0, 10);
     $('toolBody').querySelectorAll('[data-person]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        person = btn.dataset.person;
+        person = personName(btn.dataset.person);
         $('toolBody').querySelectorAll('[data-person]').forEach(function (b) { b.classList.toggle('on', b === btn); });
       });
     });
@@ -398,7 +406,7 @@
     $('tSave').addEventListener('click', function () {
       var rows = flips();
       rows.unshift({
-        person: person,
+        person: personName(person),
         name: $('tName').value.trim() || 'Untitled card',
         buyAud: parseFloat($('tBuy').value) || 0,
         saleAud: parseFloat($('tSale').value) || 0,
@@ -420,13 +428,13 @@
     var sum = M.summarizeFlips(rows);
     var html = '<div class="stat"><span>Sold profit</span><span class="v">' + aud(sum.soldProfit) + '</span></div>';
     Object.keys(sum.byPerson).forEach(function (person) {
-      html += '<div class="stat"><span>' + person + '</span><span class="v">' + aud(sum.byPerson[person].profit) + '</span></div>';
+      html += '<div class="stat"><span>' + personName(person) + '</span><span class="v">' + aud(sum.byPerson[person].profit) + '</span></div>';
     });
     Object.keys(sum.byMonth).sort().reverse().forEach(function (month) {
       html += '<div class="stat"><span>' + month + '</span><span class="v">' + aud(sum.byMonth[month].profit) + '</span></div>';
     });
     rows.slice(0, 12).forEach(function (row) {
-      html += '<div class="stat"><span>' + row.name + ' · ' + row.person + ' · ' + row.status + '</span><span class="v">' + aud(row.buyAud) + '</span></div>';
+      html += '<div class="stat"><span>' + row.name + ' · ' + personName(row.person) + ' · ' + row.status + '</span><span class="v">' + aud(row.buyAud) + '</span></div>';
     });
     $('tOut').innerHTML = html;
   }
@@ -434,7 +442,7 @@
   function exportFlips() {
     var lines = ['person,name,buyAud,saleAud,platform,date,status'];
     flips().forEach(function (row) {
-      lines.push([row.person, row.name, row.buyAud, row.saleAud, row.platform, row.date, row.status].join(','));
+      lines.push([personName(row.person), row.name, row.buyAud, row.saleAud, row.platform, row.date, row.status].join(','));
     });
     var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
     var a = document.createElement('a');
@@ -453,7 +461,7 @@
       lines.forEach(function (line) {
         if (!line.trim()) return;
         var p = line.split(',');
-        rows.push({ person: p[0], name: p[1], buyAud: parseFloat(p[2]) || 0, saleAud: parseFloat(p[3]) || 0, platform: p[4], date: p[5], status: p[6] });
+        rows.push({ person: personName(p[0]), name: p[1], buyAud: parseFloat(p[2]) || 0, saleAud: parseFloat(p[3]) || 0, platform: p[4], date: p[5], status: p[6] });
       });
       localStorage.setItem(STORE_FLIPS, JSON.stringify(rows));
       renderTracker();

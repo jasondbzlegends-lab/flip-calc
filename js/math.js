@@ -519,6 +519,7 @@
     var soldProfit = 0;
     (rows || []).forEach(function (row) {
       var person = row.person || 'Jason';
+      if (person === 'H' || person === 'h' || person === 'Sun' || person === 'sun') person = 'Sun';
       var month = String(row.date || '').slice(0, 7) || 'unknown';
       if (!byPerson[person]) byPerson[person] = { spent: 0, sales: 0, profit: 0, count: 0 };
       if (!byMonth[month]) byMonth[month] = { spent: 0, sales: 0, profit: 0, count: 0 };

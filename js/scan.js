@@ -29,6 +29,20 @@
     return { ok: true, generated: data.generated || '', items: data.items };
   }
 
+  function whoApi() {
+    if (typeof module === 'object' && module.exports) return require('./who.js');
+    return (typeof globalThis !== 'undefined' && globalThis.FlipWho) || null;
+  }
+
+  function buyerOf(raw) {
+    var Who = whoApi();
+    if (Who) return Who.personFrom(raw);
+    var value = raw && (raw.buyer || raw.who || raw.person || raw.owner || raw.Buyer || raw.Who || raw.Person || raw.Owner);
+    var text = String(value || '').trim();
+    if (text === 'H' || text === 'h' || text === 'Sun' || text === 'sun') return 'Sun';
+    return text;
+  }
+
   function normalizeScanItem(raw) {
     raw = raw || {};
     var verdict = String(raw.verdict || '').toUpperCase();
@@ -37,6 +51,7 @@
       id: String(raw.id || ''),
       title: String(raw.title || ''),
       player: String(raw.player || ''),
+      buyer: buyerOf(raw),
       usd: num(raw.usd, 0),
       bids: num(raw.bids, 0),
       end: raw.end || '',
@@ -57,6 +72,7 @@
     return {
       id: String(raw.id || ''),
       title: String(raw.title || ''),
+      buyer: buyerOf(raw),
       usd: num(raw.usd, 0),
       my_max_usd: num(raw.my_max_usd, 0),
       status: status,
@@ -256,6 +272,7 @@ if (typeof document !== 'undefined') {
           '</div>' +
           '<div class="stock-name">' + escapeHtml(item.player || item.title || 'Card') + '</div>' +
           '<div class="stock-meta">' + escapeHtml(item.title) + '</div>' +
+          (item.buyer ? '<div class="stock-meta">' + escapeHtml(item.buyer) + '</div>' : '') +
           '<div class="stock-meta">Max bid</div>' +
           '<div class="scan-max">' + moneyUsd(item.max_bid_usd) + '</div>' +
           '<div class="stock-meta">Now ' + moneyUsd(item.usd) + ' · ' + item.bids + ' bids</div>' +
@@ -285,6 +302,7 @@ if (typeof document !== 'undefined') {
           '<span class="scan-count" data-end="' + escapeHtml(item.end) + '">' + escapeHtml(S.countdown(item.end, now)) + '</span>' +
           '</div>' +
           '<div class="stock-name">' + escapeHtml(item.title || 'Bid') + '</div>' +
+          (item.buyer ? '<div class="stock-meta">' + escapeHtml(item.buyer) + '</div>' : '') +
           '<div class="stock-meta">Your max</div>' +
           '<div class="scan-max' + (outbid ? ' outbid' : '') + '">' + moneyUsd(item.my_max_usd) + '</div>' +
           '<div class="stock-meta">Current bid ' + moneyUsd(item.usd) + '</div>' +

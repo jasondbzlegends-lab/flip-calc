@@ -117,7 +117,8 @@ check('flip summary totals profit per person', () => {
     { person: 'H', buyAud: 10, saleAud: 0, status: 'Bought', date: '2026-12-02' }
   ]);
   assert.strictEqual(s.byPerson.Jason.profit, 15);
-  assert.strictEqual(s.byPerson.H.spent, 10);
+  assert.strictEqual(s.byPerson.Sun.spent, 10);
+  assert.strictEqual(s.byPerson.H, undefined);
   assert.strictEqual(s.soldProfit, 15);
 });
 

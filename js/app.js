@@ -72,7 +72,16 @@
   var settings = mergeSettings(loadJson(STORE_SETTINGS, null));
   var history = loadJson(STORE_HISTORY, []);
   if (!Array.isArray(history)) history = [];
-  var who = localStorage.getItem(STORE_WHO) || 'Jason';
+  history = history.map(function (item) {
+    if (item && typeof item === 'object' && item.who != null && window.FlipWho) {
+      item.who = window.FlipWho.normalizeWho(item.who);
+    }
+    return item;
+  });
+  saveJson(STORE_HISTORY, history);
+  var whoRaw = localStorage.getItem(STORE_WHO);
+  var who = window.FlipWho ? window.FlipWho.normalizeWho(whoRaw || 'Jason') : (whoRaw || 'Jason');
+  if (whoRaw && whoRaw !== who) localStorage.setItem(STORE_WHO, who);
   var form = loadJson(STORE_FORM, {});
   var bidPlatform = form.bidPlatform || 'whatnot';
   var showPlatform = form.showPlat || 'whatnot';
@@ -810,7 +819,7 @@
       return '<article class="history-item">' +
         '<header><div><h3>' + escapeHtml(item.cardName || 'Untitled card') + '</h3>' +
         '<div class="when">' + escapeHtml(item.when) + '</div>' +
-        '<span class="who">' + escapeHtml(item.who) + '</span></div>' +
+        '<span class="who">' + escapeHtml(window.FlipWho ? window.FlipWho.displayWho(item.who) : item.who) + '</span></div>' +
         '<button type="button" class="btn danger" data-del="' + idx + '">Delete</button></header>' +
         '<div class="stat"><span>Max bid</span><span class="v">' + escapeHtml(maxText) + '</span></div>' +
         '<div class="stat"><span>Sold price used</span><span class="v">' + escapeHtml(r.compUsedText || '–') + '</span></div>' +
@@ -850,7 +859,7 @@
       var i = item.inputs || {};
       var r = item.results || {};
       lines.push([
-        item.iso, item.who, item.cardName, i.comp1, i.comp2, i.comp3, i.flawed, i.platform,
+        item.iso, window.FlipWho ? window.FlipWho.displayWho(item.who) : item.who, item.cardName, i.comp1, i.comp2, i.comp3, i.flawed, i.platform,
         i.cardsInOrder, i.parcelAud, i.parcelCards, i.yourBid, i.fx,
         r.maxBid, r.breakEvenBid, r.compUsed, r.net, r.profitAtMax,
         r.landed, r.profit, r.roi, r.verdict
@@ -873,7 +882,7 @@
     var item = {
       iso: now.toISOString(),
       when: now.toLocaleString('en-AU'),
-      who: who,
+      who: window.FlipWho ? window.FlipWho.normalizeWho(who) : who,
       cardName: cardNameValue() || 'Untitled card',
       inputs: {
         comp1: $('comp1').value,
@@ -1070,7 +1079,7 @@
 
     document.querySelectorAll('#whoSeg button').forEach(function (b) {
       b.addEventListener('click', function () {
-        who = b.dataset.who;
+        who = window.FlipWho ? window.FlipWho.normalizeWho(b.dataset.who) : b.dataset.who;
         localStorage.setItem(STORE_WHO, who);
         document.querySelectorAll('#whoSeg button').forEach(function (x) {
           x.classList.toggle('on', x === b);

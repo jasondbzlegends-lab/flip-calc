@@ -34,7 +34,7 @@
     <div class="print-toolbar">
       <button type="button" class="btn" id="printNow">Print / Save PDF</button>
       <button type="button" class="btn secondary" id="printClose">Close</button>
-      <p class="hint">On iPhone: Share → Print, or save PDF and print from the Munbyn app.</p>
+      <p class="hint">On Android: Print or save as PDF, then print from the Munbyn app.</p>
     </div>
     <div id="printPreview"></div>
   </div>
@@ -225,7 +225,7 @@
       <label class="field">Who is checking?</label>
       <div class="seg" id="whoSeg">
         <button type="button" data-who="Jason" class="on">Jason</button>
-        <button type="button" data-who="H">H</button>
+        <button type="button" data-who="Sun">Sun</button>
       </div>
       <button type="button" class="btn secondary" id="saveCheck">Save this check</button>
     </div>
@@ -387,7 +387,7 @@
     <button type="button" class="toggle" id="hapticsToggle" aria-pressed="true">
       <div>
         <span>Haptics</span>
-        <small>A short buzz, or a flash on iPhone, for Profit, Buy, Accept, Loss and Decline</small>
+        <small>A short buzz for Profit, Buy, Accept, Loss and Decline</small>
       </div>
       <span class="switch" aria-hidden="true"></span>
     </button>
@@ -611,7 +611,7 @@
       <input id="wonShip" type="number" inputmode="decimal" value="2.72">
       <p class="hint" id="wonLanded">Landed includes international shipping.</p>
       <label class="field" for="wonBuyer">Buyer</label>
-      <select id="wonBuyer"><option>Jason</option><option>H</option></select>
+      <select id="wonBuyer"><option>Jason</option><option>Sun</option></select>
       <label class="field" for="wonItem">Card Hobby item number</label>
       <input id="wonItem" class="text-input" type="text" autocomplete="off">
       <label class="field" for="wonNotes">Notes</label>
@@ -622,6 +622,7 @@
   </div>
 
   <script src="js/hobby.js"></script>
+  <script src="js/who.js"></script>
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/feed.js"></script>

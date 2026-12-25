@@ -1,6 +1,6 @@
 # Flip Calculator
 
-Phone calculator for Jason and H: how much to bid on Card Hobby (USD), what cash to offer at a card show, and what to list a card for in Australia. Built for one-handed use, with big buttons and live results as you type.
+Phone calculator for Jason and Sun: how much to bid on Card Hobby (USD), what cash to offer at a card show, and what to list a card for in Australia. Built for one-handed use, with big buttons and live results as you type.
 
 **Live site:** https://jasondbzlegends-lab.github.io/flip-calc/
 

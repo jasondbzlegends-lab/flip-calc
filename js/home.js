@@ -45,6 +45,16 @@
     };
   }
 
+  function whoApi() {
+    if (typeof module === 'object' && module.exports) return require('./who.js');
+    return (typeof globalThis !== 'undefined' && globalThis.FlipWho) || null;
+  }
+
+  function alertBuyer(item) {
+    var Who = whoApi();
+    return Who ? Who.personFrom(item) : '';
+  }
+
   function parseAlerts(raw) {
     var data = raw;
     if (typeof raw === 'string') {
@@ -62,6 +72,7 @@
         type: ALERT_TYPES[item.type] ? item.type : 'info',
         title: String(item.title || ''),
         detail: String(item.detail || ''),
+        buyer: alertBuyer(item),
         link: item.link || '',
         card: item.card || '',
         expires: item.expires || ''
@@ -235,6 +246,7 @@ if (typeof document !== 'undefined') {
           alertChip(alert.type) +
           '<span class="stock-name">' + escapeHtml(alert.title) + '</span>' +
           '<span class="stock-meta">' + escapeHtml(alert.detail) + '</span>' +
+          (alert.buyer ? '<span class="stock-meta">' + escapeHtml(alert.buyer) + '</span>' : '') +
           '<span class="stock-meta">' + escapeHtml(H.timeAgo(alert.ts, new Date())) + '</span>' +
           '</button>' +
           '<button type="button" class="alert-dismiss" data-dismiss="' + escapeHtml(alert.id) + '" aria-label="Dismiss alert">×</button>' +

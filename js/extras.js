@@ -171,7 +171,9 @@
     $('wonCard').value = ($('bidCardName') && $('bidCardName').value) || ($('decodeTitle') && $('decodeTitle').value) || '';
     $('wonBid').value = ($('yourBid') && $('yourBid').value) || '';
     $('wonShip').value = String(chOpts().ship);
-    $('wonBuyer').value = localStorage.getItem('fc_who') || 'Jason';
+    $('wonBuyer').value = window.FlipWho
+      ? window.FlipWho.normalizeWho(localStorage.getItem('fc_who') || 'Jason')
+      : (localStorage.getItem('fc_who') || 'Jason');
     sheet.classList.remove('hidden');
     renderWonLanded();
   }
@@ -203,7 +205,7 @@
       itemId: $('wonItem').value,
       notes: $('wonNotes').value
     });
-    localStorage.setItem('fc_who', entry.buyer);
+    localStorage.setItem('fc_who', window.FlipWho ? window.FlipWho.normalizeWho(entry.buyer) : entry.buyer);
     queueWin(entry);
     var landed = W.landedAud(entry, fx(), chOpts().intl);
     $('wonSheet').classList.add('hidden');

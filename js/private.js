@@ -82,6 +82,15 @@
     el.classList.toggle('hidden', !text);
   }
 
+  function remapPerson(row) {
+    return window.FlipWho ? window.FlipWho.remapRecord(row) : row;
+  }
+
+  function personMeta(row) {
+    var name = window.FlipWho ? window.FlipWho.personFrom(row) : '';
+    return name ? '<div class="stock-meta">' + escapeHtml(name) + '</div>' : '';
+  }
+
   function fetchFeed(name) {
     var key = feedKey();
     return fetch(F.feedUrl(key, name), { cache: 'no-store' }).then(function (res) {
@@ -89,7 +98,7 @@
         if (!res.ok || F.looksLikeHtml(text)) {
           throw new Error('Could not load feed, check your key');
         }
-        return F.rowsToObjects(F.parseCsv(text));
+        return F.rowsToObjects(F.parseCsv(text)).map(remapPerson);
       });
     });
   }
@@ -111,8 +120,8 @@
     }).catch(function (err) {
       var cachedStock = loadJson(STOCK_STORE, null);
       var cachedDeals = loadJson(DEALS_STORE, null);
-      if (cachedStock) stockRows = cachedStock;
-      if (cachedDeals) dealRows = cachedDeals;
+      if (cachedStock) stockRows = cachedStock.map(remapPerson);
+      if (cachedDeals) dealRows = cachedDeals.map(remapPerson);
       var savedAt = localStorage.getItem(TIME_STORE);
       var msg = 'Could not load feed, check your key';
       if ((cachedStock || cachedDeals) && savedAt) {
@@ -156,6 +165,7 @@
       return '<button type="button" class="stock-row' + (flags.unverified ? ' unverified' : '') + '" data-stock="' + idx + '">' +
         '<div class="stock-name">' + escapeHtml(row.Card || row.Player || 'Card') + '</div>' +
         '<div class="stock-meta">' + escapeHtml(row.Player || '') + ' · ' + escapeHtml(row.Location || '') + '</div>' +
+        personMeta(row) +
         prices +
         stockChips(flags) +
         stockStale(row) +
@@ -192,6 +202,7 @@
     detail.innerHTML = '<button type="button" class="text-btn" id="stockBack">Back to stock</button>' +
       '<div class="stock-name">' + escapeHtml(row.Card || '') + '</div>' +
       '<div class="stock-meta">' + escapeHtml([row.Player, row.YearSet || row['Year/Set'], row.Grade, row.Location].filter(Boolean).join(' · ')) + '</div>' +
+      personMeta(row) +
       (flags.unverified ? '<p class="hint">No MV, check comps</p>' :
         '<div class="price-row"><span class="price-ask">Ask ' + aud(platformGross(row.Ask_AUD) || 0) +
         '</span><span class="price-haggle">Haggle ' + aud(platformGross(row.HaggleTo_AUD) || 0) +
@@ -259,6 +270,7 @@
       var safeLink = /^https?:\/\//i.test(link) ? link : '';
       return '<article class="deal-card">' +
         '<div class="stock-name">' + escapeHtml(row.Card || row.Player || 'Deal') + '</div>' +
+        personMeta(row) +
         '<div class="stock-meta">' + escapeHtml(row.Date || '') + ' · ' + escapeHtml(row.Platform || '') +
         (row.Ends_AEDT ? ' · ends ' + escapeHtml(row.Ends_AEDT) : '') + '</div>' +
         '<div class="stock-meta">Now ' + (current == null ? '–' : usdAud(current)) +
@@ -378,8 +390,8 @@
     renderDeals();
   };
 
-  stockRows = loadJson(STOCK_STORE, []) || [];
-  dealRows = loadJson(DEALS_STORE, []) || [];
+  stockRows = (loadJson(STOCK_STORE, []) || []).map(remapPerson);
+  dealRows = (loadJson(DEALS_STORE, []) || []).map(remapPerson);
   setPrivateVisible(!!feedKey());
   if (feedKey()) {
     renderStock();

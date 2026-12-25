@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.0 — 25 Dec 2026
+
+- The second person label is now Sun. Older saved checks that said H still show as Sun.
+
 ## 2.6.0 — 25 Dec 2026
 
 - The bid calculator no longer asks for a version-check list before showing the max bid.

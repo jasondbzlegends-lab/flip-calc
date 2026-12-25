@@ -48,6 +48,8 @@ jobs:
         run: node tests/nav.test.js
       - name: Run Card Hobby link tests
         run: node tests/hobby.test.js
+      - name: Run person label tests
+        run: node tests/who.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

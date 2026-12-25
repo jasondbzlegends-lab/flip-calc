@@ -4,11 +4,22 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  function whoApi() {
+    if (typeof module === 'object' && module.exports) return require('./who.js');
+    return (typeof globalThis !== 'undefined' && globalThis.FlipWho) || null;
+  }
+
+  function buyerOf(value) {
+    var Who = whoApi();
+    var name = Who ? Who.normalizeWho(value, 'Jason') : String(value || '').trim();
+    return name === 'Sun' ? 'Sun' : 'Jason';
+  }
+
   function normalizeWin(raw) {
     raw = raw || {};
     return {
       ts: raw.ts || new Date().toISOString(),
-      buyer: raw.buyer === 'H' ? 'H' : 'Jason',
+      buyer: buyerOf(raw.buyer),
       player: String(raw.player || ''),
       card: String(raw.card || ''),
       bidUSD: Number(raw.bidUSD) || 0,
