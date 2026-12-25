@@ -73,6 +73,7 @@
       <input id="homeMv" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
       <div id="homeBidOut" class="home-bid-out"><div class="home-bid">–</div><div class="hint">Type a market value</div></div>
       <button type="button" class="text-btn" id="homeFullCalc">Full calculator</button>
+      <div id="homeLadder" class="ladder-wrap"></div>
     </section>
     <section class="home-card">
       <div class="kicker">Today</div>
@@ -99,6 +100,8 @@
       <div class="hero-sub" id="bidProfitHero">Enter a sold price</div>
       <div class="verdict-line" id="bidVerdictLine">Profit shows here</div>
     </div>
+    <div id="bidLadder" class="ladder-wrap"></div>
+    <button type="button" class="btn secondary hidden" id="wonItBtn">Won it</button>
     <button type="button" class="btn share-btn hidden" id="shareBid">Share</button>
 
     <label class="field" for="bidCardName">Card name</label>
@@ -111,6 +114,16 @@
 
     <label class="field" for="comp1">Sold price (AUD)</label>
     <input id="comp1" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">
+    <details class="fold">
+      <summary>Comp date and listing title</summary>
+      <label class="field" for="compDate">Sale date</label>
+      <input id="compDate" type="date">
+      <label class="field" for="compSource">Source</label>
+      <input id="compSource" class="text-input" type="text" placeholder="eBay, CardLadder" autocomplete="off">
+      <label class="field" for="decodeTitle">Card Hobby title</label>
+      <input id="decodeTitle" class="text-input" type="text" placeholder="Paste the listing title" autocomplete="off">
+      <div id="decodeOut" class="hot-chips"></div>
+    </details>
     <button type="button" class="text-btn" id="moreCompsBtn">Add another sold price</button>
     <div class="row-2 hidden" id="moreComps">
       <div>
@@ -380,6 +393,9 @@
 
     <label class="field">Selling fees</label>
     <div id="feeBody"></div>
+    <label class="field" for="gistToken">Gist write token</label>
+    <input id="gistToken" class="text-input" type="password" placeholder="Only needed to save Won it" autocomplete="off">
+    <p class="hint">Stays on this phone. Used only to add wins.json to the private gist.</p>
     <label class="field" for="feedKey">Private feed key</label>
     <input id="feedKey" class="text-input" type="text" placeholder="Paste the 32-character gist key" autocomplete="off">
     <p class="hint hidden" id="feedKeyHint"></p>
@@ -517,6 +533,28 @@
     </div>
   </div>
 
+  <div class="sheet hidden" id="wonSheet" role="dialog" aria-modal="true" aria-labelledby="wonTitle">
+    <div class="sheet-card">
+      <h2 id="wonTitle">Won it</h2>
+      <label class="field" for="wonPlayer">Player</label>
+      <input id="wonPlayer" class="text-input" type="text" autocomplete="off">
+      <label class="field" for="wonCard">Card</label>
+      <input id="wonCard" class="text-input" type="text" autocomplete="off">
+      <label class="field" for="wonBid">Winning bid (USD)</label>
+      <input id="wonBid" type="number" inputmode="decimal">
+      <label class="field" for="wonShip">Ship (USD)</label>
+      <input id="wonShip" type="number" inputmode="decimal" value="2.72">
+      <label class="field" for="wonBuyer">Buyer</label>
+      <select id="wonBuyer"><option>Jason</option><option>H</option></select>
+      <label class="field" for="wonItem">Card Hobby item number</label>
+      <input id="wonItem" class="text-input" type="text" autocomplete="off">
+      <label class="field" for="wonNotes">Notes</label>
+      <input id="wonNotes" class="text-input" type="text" autocomplete="off">
+      <button type="button" class="btn" id="wonSave">Save win</button>
+      <button type="button" class="btn secondary" id="wonCancel">Cancel</button>
+    </div>
+  </div>
+
   <script src="js/math.js"></script>
   <script src="js/share.js"></script>
   <script src="js/feed.js"></script>
@@ -534,7 +572,11 @@
   <script src="js/backup.js"></script>
   <script src="js/onboard.js"></script>
   <script src="js/backup-ui.js"></script>
+  <script src="js/ladder.js"></script>
+  <script src="js/decode.js"></script>
+  <script src="js/wins.js"></script>
   <script src="js/home.js"></script>
+  <script src="js/extras.js"></script>
   <script src="js/cardpage.js"></script>
   <script src="js/tags.js"></script>
 </body>

@@ -9,6 +9,8 @@
   var TOOLS = [
     { id: 'lot', name: 'Lot / bundle', blurb: 'Split a lot by card value' },
     { id: 'grade', name: 'Grading check', blurb: 'Grade or sell raw' },
+    { id: 'upside', name: 'Grading upside', blurb: 'Gamble estimate' },
+    { id: 'decode', name: 'Title decoder', blurb: 'Card Hobby titles' },
     { id: 'ebayus', name: 'eBay US buy', blurb: 'Landed cost with GST' },
     { id: 'tracker', name: 'Profit tracker', blurb: 'Jason and H totals' },
     { id: 'offer', name: 'Offer helper', blurb: 'Open, counter, walk away' },
@@ -75,6 +77,8 @@
     var body = $('toolBody');
     if (id === 'lot') body.innerHTML = lotHtml();
     if (id === 'grade') body.innerHTML = gradeHtml();
+    if (id === 'upside') body.innerHTML = upsideHtml();
+    if (id === 'decode') body.innerHTML = decodeHtml();
     if (id === 'ebayus') body.innerHTML = ebayHtml();
     if (id === 'tracker') body.innerHTML = trackerHtml();
     if (id === 'offer') body.innerHTML = offerHtml();
@@ -94,6 +98,26 @@
       '<div id="lotRows"></div>' +
       '<button type="button" class="btn secondary" id="lotAdd">Add card</button>' +
       '<div class="tool-out" id="lotOut"></div>';
+  }
+
+  function upsideHtml() {
+    return '<h2>Grading upside</h2><p class="hint">Gamble estimate, not a guarantee.</p>' +
+      '<label class="field">Raw comp (AUD)</label><input id="uRaw" type="number" inputmode="decimal">' +
+      '<label class="field">PSA 10 comp (AUD)</label><input id="u10" type="number" inputmode="decimal">' +
+      '<label class="field">PSA 9 / BGS 9.5 comp (AUD)</label><input id="u9" type="number" inputmode="decimal">' +
+      '<label class="field">Grading cost (AUD)</label><input id="uCost" type="number" inputmode="decimal" value="100">' +
+      '<label class="field">Current bid (USD)</label><input id="uBid" type="number" inputmode="decimal">' +
+      '<label class="field">Chance of 10 (%)</label><input id="uC10" type="number" inputmode="decimal" value="10">' +
+      '<label class="field">Chance of 9 (%)</label><input id="uC9" type="number" inputmode="decimal" value="40">' +
+      '<label class="field">Chance of lower (%)</label><input id="uCLow" type="number" inputmode="decimal" value="50">' +
+      '<div class="tool-out" id="uOut"></div>';
+  }
+
+  function decodeHtml() {
+    return '<h2>Title decoder</h2>' +
+      '<label class="field">Listing title</label><input id="dTitle" class="text-input" type="text">' +
+      '<div id="dOut" class="hot-chips"></div>' +
+      '<div id="dCheck"></div>';
   }
 
   function gradeHtml() {
@@ -244,6 +268,32 @@
 
   function recalcTool(id, currency) {
     var s = settings();
+    if (id === 'upside' && window.FlipLadder && $('uOut')) {
+      var raw = parseFloat($('uRaw').value) || 0;
+      var result = window.FlipLadder.gradeUpside({
+        raw: raw,
+        cost: $('uCost').value,
+        bid: $('uBid').value,
+        fx: s.fx,
+        grades: [
+          { name: '10', comp: parseFloat($('u10').value) || 0, chance: parseFloat($('uC10').value) || 0 },
+          { name: '9', comp: parseFloat($('u9').value) || 0, chance: parseFloat($('uC9').value) || 0 },
+          { name: 'Lower', comp: raw * 0.9, chance: parseFloat($('uCLow').value) || 0 }
+        ]
+      });
+      $('uOut').innerHTML = '<div class="stat"><span>Expected value</span><span class="v">' + aud(result.ev) + '</span></div>' +
+        '<div class="stat"><span>EV profit at this bid</span><span class="v">' + aud(result.evProfit) + '</span></div>' +
+        '<div class="stat"><span>Worst-case profit</span><span class="v">' + aud(result.worstProfit) + '</span></div>' +
+        '<p class="hint">' + result.verdict + '</p>';
+      return;
+    }
+    if (id === 'decode' && window.FlipDecode && $('dOut')) {
+      var decoded = window.FlipDecode.decodeTitle($('dTitle').value);
+      $('dOut').innerHTML = decoded.chips.map(function (chip) {
+        return '<span class="hot-tag tag-hold">' + chip + '</span>';
+      }).join('') + (decoded.chips.length ? '<p class="hint">' + decoded.warning + '</p>' : '');
+      return;
+    }
     if (id === 'lot') {
       var cur = currency || ($('toolBody').querySelector('[data-cur].on') || {}).dataset.cur || 'AUD';
       var cards = [];

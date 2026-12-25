@@ -158,12 +158,22 @@
         '<div class="stock-meta">' + escapeHtml(row.Player || '') + ' · ' + escapeHtml(row.Location || '') + '</div>' +
         prices +
         stockChips(flags) +
+        stockStale(row) +
         '</button>';
     }).join('');
     $('stockList').querySelectorAll('[data-stock]').forEach(function (btn) {
       btn.addEventListener('click', function () { openStock(rows[Number(btn.dataset.stock)]); });
     });
     if (window.FlipTags && window.FlipTags.isSelecting()) window.FlipTags.refresh();
+  }
+
+  function stockStale(row) {
+    if (!window.FlipLadder) return '';
+    var level = window.FlipLadder.staleLevel(row.MV_As_Of, new Date());
+    if (!row.MV_As_Of) level = 'amber';
+    if (level === 'red') return '<span class="stale stale-red">Stale/unsourced comp - verify</span>';
+    if (level === 'amber') return '<span class="stale stale-amber">Stale/unsourced comp - verify</span>';
+    return '';
   }
 
   function stockChips(flags) {

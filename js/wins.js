@@ -1,0 +1,39 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FlipWins = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function normalizeWin(raw) {
+    raw = raw || {};
+    return {
+      ts: raw.ts || new Date().toISOString(),
+      buyer: raw.buyer === 'H' ? 'H' : 'Jason',
+      player: String(raw.player || ''),
+      card: String(raw.card || ''),
+      bidUSD: Number(raw.bidUSD) || 0,
+      shipUSD: raw.shipUSD == null || raw.shipUSD === '' ? 2.72 : Number(raw.shipUSD),
+      feePct: 5,
+      itemId: String(raw.itemId || ''),
+      notes: String(raw.notes || ''),
+      imported: false
+    };
+  }
+
+  function parseWins(raw) {
+    var data = raw;
+    if (typeof raw === 'string') {
+      try { data = JSON.parse(raw); }
+      catch (e) { return []; }
+    }
+    if (!Array.isArray(data)) return [];
+    return data.map(normalizeWin);
+  }
+
+  function landedAud(win, fx) {
+    var rate = Number(fx) || 1.5206;
+    return (Number(win.bidUSD) + Number(win.shipUSD)) * 1.05 * rate;
+  }
+
+  return { normalizeWin: normalizeWin, parseWins: parseWins, landedAud: landedAud };
+});

@@ -82,6 +82,7 @@
   function feedFile(name) {
     var text = String(name || '').toLowerCase();
     if (text.indexOf('alert') !== -1) return 'alerts.json';
+    if (text.indexOf('win') !== -1) return 'wins.json';
     if (text.indexOf('deal') !== -1) return 'deals.csv';
     return 'forsale.csv';
   }
