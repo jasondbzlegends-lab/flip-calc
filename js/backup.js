@@ -25,7 +25,9 @@
     'fc_nav_collapsed',
     'fc_alerts',
     'fc_alerts_dismissed',
-    'fc_alerts_seen'
+    'fc_alerts_seen',
+    'fc_feed_scan',
+    'fc_feed_bids'
   ];
 
   function backupName(now) {
@@ -78,7 +80,7 @@
     if (clean.fc_theme && ['auto', 'light', 'dark'].indexOf(clean.fc_theme) === -1) {
       return { ok: false, error: 'That backup has an invalid theme.' };
     }
-    var jsonKeys = ['fc_settings', 'fc_history', 'fc_flips', 'fc_stack', 'fc_form', 'fc_feed_stock', 'fc_feed_deals', 'fc_hotlist', 'fc_cotd'];
+    var jsonKeys = ['fc_settings', 'fc_history', 'fc_flips', 'fc_stack', 'fc_form', 'fc_feed_stock', 'fc_feed_deals', 'fc_hotlist', 'fc_cotd', 'fc_feed_scan', 'fc_feed_bids'];
     for (var j = 0; j < jsonKeys.length; j++) {
       var jsonKey = jsonKeys[j];
       if (!clean[jsonKey]) continue;

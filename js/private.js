@@ -313,6 +313,7 @@
     localStorage.setItem(KEY_STORE, key);
     setPrivateVisible(true);
     refreshFeeds();
+    if (window.FlipScanRefresh) window.FlipScanRefresh();
   }
 
   function removeKey() {
@@ -320,6 +321,8 @@
     localStorage.removeItem(STOCK_STORE);
     localStorage.removeItem(DEALS_STORE);
     localStorage.removeItem(TIME_STORE);
+    localStorage.removeItem('fc_feed_scan');
+    localStorage.removeItem('fc_feed_bids');
     $('feedKey').value = '';
     stockRows = [];
     dealRows = [];
@@ -333,8 +336,14 @@
   if (legacy) showMsg('feedKeyHint', 'Enter the new gist key.');
   $('feedKey').addEventListener('change', applyKeyFromField);
   $('removeFeedKey').addEventListener('click', removeKey);
-  $('stockRefresh').addEventListener('click', refreshFeeds);
-  $('dealsRefresh').addEventListener('click', refreshFeeds);
+  $('stockRefresh').addEventListener('click', function () {
+    refreshFeeds();
+    if (window.FlipScanRefresh) window.FlipScanRefresh();
+  });
+  $('dealsRefresh').addEventListener('click', function () {
+    refreshFeeds();
+    if (window.FlipScanRefresh) window.FlipScanRefresh();
+  });
   $('stockSearch').addEventListener('input', renderStock);
   document.querySelectorAll('[data-stock-filter]').forEach(function (btn) {
     btn.addEventListener('click', function () {

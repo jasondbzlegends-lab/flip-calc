@@ -42,6 +42,8 @@ jobs:
         run: node tests/home.test.js
       - name: Run extras tests
         run: node tests/extras.test.js
+      - name: Run scan tests
+        run: node tests/scan.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -60,7 +62,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html manifest.webmanifest sw.js CHANGELOG.md .nojekyll _site/
-          cp -r css js icons data _site/
+          cp -r css js icons data samples _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

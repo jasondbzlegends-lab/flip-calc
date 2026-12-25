@@ -972,7 +972,7 @@
     document.querySelectorAll('.nav button').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === name);
     });
-    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot' || name === 'home') ? 'hidden' : 'visible';
+    $('clearBtn').style.visibility = (name === 'settings' || name === 'tools' || name === 'hot' || name === 'home' || name === 'scan' || name === 'bids') ? 'hidden' : 'visible';
     document.body.classList.toggle('on-home', name === 'home');
     if ($('homeRefresh')) $('homeRefresh').hidden = name !== 'home';
     if ($('homeHelp')) $('homeHelp').hidden = name !== 'home';

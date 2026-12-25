@@ -486,6 +486,28 @@
     <div id="dealsList"><div class="skeleton"></div><div class="skeleton"></div></div>
   </section>
 
+  <section class="panel" id="panel-scan" data-panel="scan">
+    <div class="hero slim">
+      <div class="kicker">Live Scan</div>
+      <div class="verdict-line" id="scanUpdated">Live Scan</div>
+    </div>
+    <button type="button" class="btn secondary" id="scanRefresh">Refresh</button>
+    <div class="seg" style="margin-top:8px">
+      <button type="button" class="chip on" data-scan-filter="all">All</button>
+      <button type="button" class="chip" data-scan-filter="look">LOOK / WATCH</button>
+    </div>
+    <div id="scanList"><div class="skeleton"></div><div class="skeleton"></div></div>
+  </section>
+
+  <section class="panel" id="panel-bids" data-panel="bids">
+    <div class="hero slim">
+      <div class="kicker">My Bids</div>
+      <div class="verdict-line" id="bidsUpdated">My Bids</div>
+    </div>
+    <button type="button" class="btn secondary" id="bidsRefresh">Refresh</button>
+    <div id="bidsList"><div class="skeleton"></div><div class="skeleton"></div></div>
+  </section>
+
   <section class="panel" id="panel-hot" data-panel="hot">
     <div class="hero slim">
       <div class="kicker">Hot List</div>
@@ -510,6 +532,8 @@
       <button type="button" data-tab="sell">Sell</button>
       <button type="button" data-tab="show">Show</button>
       <button type="button" data-tab="hot">Hot</button>
+      <button type="button" data-tab="scan">Scan</button>
+      <button type="button" data-tab="bids">Bids</button>
       <button type="button" data-tab="tools">Tools</button>
       <button type="button" class="private-tab hidden" data-tab="stock">Stock</button>
       <button type="button" class="private-tab hidden" data-tab="deals">Deals</button>
@@ -584,6 +608,7 @@
   <script src="js/wins.js"></script>
   <script src="js/home.js"></script>
   <script src="js/extras.js"></script>
+  <script src="js/scan.js"></script>
   <script src="js/cardpage.js"></script>
   <script src="js/tags.js"></script>
 </body>

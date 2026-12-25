@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0 — 25 Dec 2026
+
+- Live Scan and My Bids tabs read scan.json and bids.json from the private gist.
+
 ## 2.2.0 — 25 Dec 2026
 
 - Card Hobby landed cost now includes international shipping per card, default US$1.75.

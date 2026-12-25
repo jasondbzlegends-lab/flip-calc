@@ -1,0 +1,29 @@
+{
+  "generated": "2026-12-25T14:52:00+11:00",
+  "items": [
+    {
+      "id": "20001",
+      "title": "2023 Prizm Victor Wembanyama Silver RC",
+      "usd": 55,
+      "my_max_usd": 68,
+      "status": "winning",
+      "end": "2026-12-26T21:10:00+11:00"
+    },
+    {
+      "id": "20002",
+      "title": "2018 Prizm Luka Doncic Silver RC",
+      "usd": 102,
+      "my_max_usd": 96,
+      "status": "outbid",
+      "end": "2026-12-26T18:40:00+11:00"
+    },
+    {
+      "id": "20003",
+      "title": "2019 Prizm Ja Morant Silver RC",
+      "usd": 47,
+      "my_max_usd": 44,
+      "status": "outbid",
+      "end": "2026-12-27T09:15:00+11:00"
+    }
+  ]
+}

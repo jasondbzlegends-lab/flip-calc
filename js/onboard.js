@@ -26,6 +26,8 @@
     printTags: 'Print tags makes black-and-white labels for the Munbyn printer. A QR code opens the public card page.',
     publicCard: 'This public page shows the asking price and recent solds. It never shows floor, haggle or cost.',
     deals: 'Today’s deals from the private feed. Calc fills Max Bid from the comp.',
+    scan: 'Live Card Hobby scan from the private gist. LOOK and WATCH cards can be filtered, and you can recalc a max bid from a sold price.',
+    bids: 'Your Card Hobby bids from the private gist. Outbid cards are listed first.',
     history: 'Saved Max Bid checks. Export them as a spreadsheet if you want a copy.',
     settings: 'Theme, backup, the feed key and the fee settings stay on this phone.',
     lot: 'Split a lot price across cards by their sold prices.',

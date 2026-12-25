@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.2.0';
+  var APP_VERSION = '2.3.0';
   var CHANGELOG = [
+    {
+      version: '2.3.0',
+      date: '25 Dec 2026',
+      items: [
+        'Live Scan and My Bids tabs read scan.json and bids.json from the private gist.'
+      ]
+    },
     {
       version: '2.2.0',
       date: '25 Dec 2026',

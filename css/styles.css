@@ -1142,6 +1142,32 @@ body.public-card { padding-bottom: 24px; }
 .ladder-tag.LOOK { color: var(--mint); }
 .ladder-tag.WATCH { color: var(--amber); }
 .ladder-tag.PASS { color: var(--red); }
+.scan-card {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-chip);
+  border: 1px solid var(--line-soft);
+}
+.scan-card.ended { opacity: 0.5; }
+.scan-card a { color: var(--blue); font-weight: 800; display: inline-block; margin-top: 8px; }
+.scan-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.scan-count { font-weight: 800; color: var(--muted); }
+.scan-max { margin-top: 4px; font-size: 32px; font-weight: 800; color: var(--mint); }
+.scan-max.outbid { color: var(--red); }
+.scan-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+.scan-badge.LOOK, .scan-badge.WINNING { background: var(--liq-hot); }
+.scan-badge.WATCH { background: var(--liq-slow); }
+.scan-badge.PASS, .scan-badge.OUTBID { background: var(--liq-dead); }
+.scan-badge.UNVERIFIED { background: var(--tag-hold); }
+.scan-comp { margin-top: 4px; }
 .stale { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; }
 .stale-amber { color: var(--amber); }
 .stale-red { color: var(--red); }
