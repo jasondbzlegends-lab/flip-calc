@@ -1196,9 +1196,6 @@ body.public-card { padding-bottom: 24px; }
 .stale { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; }
 .stale-amber { color: var(--amber); }
 .stale-red { color: var(--red); }
-.check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 14px; font-weight: 650; }
-.check-row input { width: 22px; min-height: 22px; }
-
 @media (max-width: 380px) {
   .hero .big { font-size: 44px; }
   body { padding-left: 10px; padding-right: 10px; }

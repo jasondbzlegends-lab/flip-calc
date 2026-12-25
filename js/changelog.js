@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.5.0';
+  var APP_VERSION = '2.6.0';
   var CHANGELOG = [
+    {
+      version: '2.6.0',
+      date: '25 Dec 2026',
+      items: [
+        'The bid calculator no longer asks for a version-check list before showing the max bid.'
+      ]
+    },
     {
       version: '2.5.0',
       date: '25 Dec 2026',

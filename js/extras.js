@@ -122,38 +122,6 @@
     }).join('') + '<p class="hint">' + result.warning + '</p>';
   }
 
-  function checksHtml() {
-    var items = [
-      'Parallel exact, e.g. Gold Geometric vs Gold Refractor, Orange Geo vs Orange',
-      'Serial run matches the card',
-      'Raw vs graded, and the grade',
-      'Sticker auto vs on-card auto',
-      'League or version, e.g. EuroLeague vs NBA',
-      'Base vs Prizm parallel, PRIZM stamp on the back'
-    ];
-    var saved = {};
-    try { saved = JSON.parse(sessionStorage.getItem('fc_version_checks') || '{}'); } catch (e) {}
-    var all = items.every(function (_, i) { return saved[i]; });
-    return '<details class="fold" id="versionCheck"' + (all ? '' : ' open') + '><summary>Version check</summary>' +
-      items.map(function (item, i) {
-        return '<label class="check-row"><input type="checkbox" data-check="' + i + '"' + (saved[i] ? ' checked' : '') + '> ' + item + '</label>';
-      }).join('') + '</details>';
-  }
-
-  function bindChecks() {
-    document.querySelectorAll('[data-check]').forEach(function (box) {
-      box.addEventListener('change', function () {
-        var saved = {};
-        document.querySelectorAll('[data-check]').forEach(function (item) {
-          saved[item.dataset.check] = item.checked;
-        });
-        sessionStorage.setItem('fc_version_checks', JSON.stringify(saved));
-        var all = Object.keys(saved).length === 6 && Object.keys(saved).every(function (k) { return saved[k]; });
-        if (all && $('versionCheck')) $('versionCheck').open = false;
-      });
-    });
-  }
-
   function toast(text) {
     var el = $('toast');
     if (!el) return;
@@ -263,12 +231,6 @@
       if (value && value !== 'saved') localStorage.setItem('fc_gist_token', value);
       syncWins();
     });
-  }
-
-  var bidLine = $('bidVerdictLine');
-  if (bidLine && !$('versionCheck')) {
-    bidLine.insertAdjacentHTML('beforebegin', checksHtml());
-    bindChecks();
   }
 
   window.FlipExtras = { renderBidLadder: renderBidLadder, renderHomeLadder: renderHomeLadder, staleHtml: staleHtml, syncWins: syncWins };

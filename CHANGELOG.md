@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.0 — 25 Dec 2026
+
+- The bid calculator no longer asks for a version-check list before showing the max bid.
+
 ## 2.5.0 — 25 Dec 2026
 
 - Card Hobby item links can open the Card Hobby app, with a website fallback and a Settings switch.
