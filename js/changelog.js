@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.1.0';
+  var APP_VERSION = '2.2.0';
   var CHANGELOG = [
+    {
+      version: '2.2.0',
+      date: '25 Dec 2026',
+      items: [
+        'Card Hobby landed cost now includes international shipping per card, default US$1.75.'
+      ]
+    },
     {
       version: '2.1.0',
       date: '24 Dec 2026',

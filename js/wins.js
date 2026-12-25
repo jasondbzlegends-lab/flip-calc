@@ -30,9 +30,11 @@
     return data.map(normalizeWin);
   }
 
-  function landedAud(win, fx) {
+  function landedAud(win, fx, intlUsd) {
     var rate = Number(fx) || 1.5206;
-    return (Number(win.bidUSD) + Number(win.shipUSD)) * 1.05 * rate;
+    var intl = intlUsd == null || intlUsd === '' ? 1.75 : Number(intlUsd);
+    if (!Number.isFinite(intl) || intl < 0) intl = 1.75;
+    return ((Number(win.bidUSD) + Number(win.shipUSD)) * 1.05 + intl) * rate;
   }
 
   return { normalizeWin: normalizeWin, parseWins: parseWins, landedAud: landedAud };

@@ -192,6 +192,9 @@
         <div class="stat"><span>Target profit</span><span class="v" id="bidMultipleOut">–</span></div>
       </div>
       <div class="quiet hidden" id="bidResultCard">
+        <div class="stat"><span>Domestic ship</span><span class="v" id="domShipOut">–</span></div>
+        <div class="stat"><span>Card Hobby fee</span><span class="v" id="chFeeOut">–</span></div>
+        <div class="stat"><span>Intl ship</span><span class="v" id="intlShipOut">–</span></div>
         <div class="stat"><span>Total cost</span><span class="v" id="landedOut">–</span></div>
         <div class="stat"><span>Profit at your bid</span><span class="v" id="bidProfitOut">–</span></div>
         <div class="stat"><span>Return</span><span class="v" id="bidRoiOut">–</span></div>
@@ -374,6 +377,9 @@
 
     <label class="field" for="chShip">Card Hobby shipping per order (USD)</label>
     <input id="chShip" type="number" inputmode="decimal" step="0.01" autocomplete="off">
+    <label class="field" for="chIntl">Intl shipping per card (USD)</label>
+    <input id="chIntl" type="number" inputmode="decimal" step="0.01" autocomplete="off">
+    <p class="hint">From your last 2 Card Hobby boxes (~26 cards/kg). Slabs weigh more.</p>
     <label class="field" for="chFee">Card Hobby fee %</label>
     <input id="chFee" type="number" inputmode="decimal" step="0.1" autocomplete="off">
     <label class="field" for="targetProfitPct">Target profit %</label>
@@ -544,6 +550,7 @@
       <input id="wonBid" type="number" inputmode="decimal">
       <label class="field" for="wonShip">Ship (USD)</label>
       <input id="wonShip" type="number" inputmode="decimal" value="2.72">
+      <p class="hint" id="wonLanded">Landed includes international shipping.</p>
       <label class="field" for="wonBuyer">Buyer</label>
       <select id="wonBuyer"><option>Jason</option><option>H</option></select>
       <label class="field" for="wonItem">Card Hobby item number</label>

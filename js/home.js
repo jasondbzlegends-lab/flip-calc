@@ -175,7 +175,7 @@ if (typeof document !== 'undefined') {
       var saved = loadJson('fc_settings', {}) || {};
       var base = M.cloneDefaults();
       base.fx = Number(saved.fxMode === 'manual' ? saved.fxManual : saved.fxLast) || M.FALLBACK_FX;
-      ['chShipUsd', 'chFeePct', 'targetProfitPct', 'minProfitAud', 'slowProfitAddPct', 'deadProfitPct', 'flawDiscountPct'].forEach(function (key) {
+      ['chShipUsd', 'chIntlUsd', 'chFeePct', 'targetProfitPct', 'minProfitAud', 'slowProfitAddPct', 'deadProfitPct', 'flawDiscountPct'].forEach(function (key) {
         if (saved[key] != null && saved[key] !== '') base[key] = Number(saved[key]);
       });
       base.platforms = Object.assign({}, base.platforms, saved.platforms || {});
@@ -447,6 +447,7 @@ if (typeof document !== 'undefined') {
       markSeen();
     });
 
+    window.FlipHomeRefresh = renderAll;
     renderAll();
     refresh();
   })();

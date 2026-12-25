@@ -16,9 +16,10 @@ function check(name, fn) {
 check('ladder uses Card Hobby landed cost and LOOK WATCH PASS bands', () => {
   const fx = 1.5206;
   const landed = L.landedAud(19.39, fx);
-  assert.ok(Math.abs(landed - (19.39 + 2.72) * 1.05 * fx) < 1e-9);
+  assert.ok(Math.abs(landed - ((19.39 + 2.72) * 1.05 + 1.75) * fx) < 1e-9);
   const maxBid = L.maxBidUsd(45, fx);
-  assert.ok(Math.abs(maxBid - ((45 * 0.87 - 3) / fx / 1.05 - 2.72)) < 1e-9);
+  assert.ok(Math.abs(maxBid - (((45 * 0.87 - 3) / fx - 1.75) / 1.05 - 2.72)) < 1e-9);
+  assert.strictEqual(L.maxBidUsd(4, fx), 0);
   const rows = L.bidLadder(45, fx);
   assert.ok(rows.length >= 5 && rows.length <= 7);
   assert.strictEqual(L.tagFor(1.6), 'LOOK');
@@ -48,7 +49,15 @@ check('stale comps and wins schema stay explicit', () => {
   assert.strictEqual(win.feePct, 5);
   assert.strictEqual(win.imported, false);
   assert.strictEqual(win.buyer, 'H');
-  assert.ok(W.landedAud(win, 1.5206) > 0);
+  assert.ok(Math.abs(W.landedAud(win, 1.5206) - ((20 + 2.72) * 1.05 + 1.75) * 1.5206) < 1e-9);
+});
+
+check('grading upside landed includes intl shipping', () => {
+  const fx = 1.5206;
+  const result = L.gradeUpside({ raw: 40, cost: 100, bid: 20, fx: fx, psa10: 200, psa9: 80 });
+  const landed = ((20 + 2.72) * 1.05 + 1.75) * fx;
+  assert.ok(Math.abs(result.landedAud - Math.round(landed * 100) / 100) < 1e-9);
+  assert.strictEqual(result.intlUsd, 1.75);
 });
 
 console.log(passed + ' passed');

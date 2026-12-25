@@ -34,6 +34,9 @@
     base.fx = Number(saved.fxMode === 'manual' ? saved.fxManual : saved.fxLast) || M.FALLBACK_FX;
     base.targetProfitPct = Number(saved.targetProfitPct) || base.targetProfitPct;
     base.minProfitAud = Number(saved.minProfitAud) || base.minProfitAud;
+    if (saved.chShipUsd != null && saved.chShipUsd !== '') base.chShipUsd = Number(saved.chShipUsd);
+    if (saved.chIntlUsd != null && saved.chIntlUsd !== '' && Number(saved.chIntlUsd) >= 0) base.chIntlUsd = Number(saved.chIntlUsd);
+    if (saved.chFeePct != null && saved.chFeePct !== '') base.chFeePct = Number(saved.chFeePct);
     base.platforms = Object.assign(base.platforms, saved.platforms || {});
     return base;
   }
@@ -275,6 +278,9 @@
         cost: $('uCost').value,
         bid: $('uBid').value,
         fx: s.fx,
+        ship: s.chShipUsd,
+        intl: s.chIntlUsd,
+        fee: 1 + Number(s.chFeePct) / 100,
         grades: [
           { name: '10', comp: parseFloat($('u10').value) || 0, chance: parseFloat($('uC10').value) || 0 },
           { name: '9', comp: parseFloat($('u9').value) || 0, chance: parseFloat($('uC9').value) || 0 },
@@ -282,6 +288,8 @@
         ]
       });
       $('uOut').innerHTML = '<div class="stat"><span>Expected value</span><span class="v">' + aud(result.ev) + '</span></div>' +
+        '<div class="stat"><span>Landed</span><span class="v">' + aud(result.landedAud) + '</span></div>' +
+        '<div class="stat"><span>Intl ship</span><span class="v">~US$' + Number(result.intlUsd).toFixed(2) + '</span></div>' +
         '<div class="stat"><span>EV profit at this bid</span><span class="v">' + aud(result.evProfit) + '</span></div>' +
         '<div class="stat"><span>Worst-case profit</span><span class="v">' + aud(result.worstProfit) + '</span></div>' +
         '<p class="hint">' + result.verdict + '</p>';

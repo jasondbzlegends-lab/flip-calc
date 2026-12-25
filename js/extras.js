@@ -7,13 +7,29 @@
   var F = window.FlipFeed;
   var $ = function (id) { return document.getElementById(id); };
 
-  function fx() {
+  function savedSettings() {
     try {
-      var saved = JSON.parse(localStorage.getItem('fc_settings') || '{}');
-      return Number(saved.fxMode === 'manual' ? saved.fxManual : saved.fxLast) || 1.5206;
+      return JSON.parse(localStorage.getItem('fc_settings') || '{}') || {};
     } catch (e) {
-      return 1.5206;
+      return {};
     }
+  }
+
+  function fx() {
+    var saved = savedSettings();
+    return Number(saved.fxMode === 'manual' ? saved.fxManual : saved.fxLast) || 1.5206;
+  }
+
+  function chOpts() {
+    var saved = savedSettings();
+    var ship = Number(saved.chShipUsd);
+    var intl = Number(saved.chIntlUsd);
+    var feePct = Number(saved.chFeePct);
+    return {
+      ship: Number.isFinite(ship) && ship >= 0 ? ship : 2.72,
+      intl: Number.isFinite(intl) && intl >= 0 ? intl : 1.75,
+      fee: 1 + ((Number.isFinite(feePct) ? feePct : 5) / 100)
+    };
   }
 
   function feedKey() {
@@ -21,7 +37,7 @@
   }
 
   function ladderHtml(comp) {
-    var rows = L.bidLadder(comp, fx());
+    var rows = L.bidLadder(comp, fx(), chOpts());
     if (!rows.length) return '';
     return '<table class="ladder"><thead><tr><th>Bid</th><th>Landed</th><th>x</th><th>Profit</th><th></th></tr></thead><tbody>' +
       rows.map(function (row) {
@@ -186,9 +202,26 @@
     var sheet = $('wonSheet');
     $('wonCard').value = ($('bidCardName') && $('bidCardName').value) || ($('decodeTitle') && $('decodeTitle').value) || '';
     $('wonBid').value = ($('yourBid') && $('yourBid').value) || '';
-    $('wonShip').value = '2.72';
+    $('wonShip').value = String(chOpts().ship);
     $('wonBuyer').value = localStorage.getItem('fc_who') || 'Jason';
     sheet.classList.remove('hidden');
+    renderWonLanded();
+  }
+
+  function renderWonLanded() {
+    var line = $('wonLanded');
+    if (!line) return;
+    var opts = chOpts();
+    var entry = W.normalizeWin({
+      bidUSD: $('wonBid') && $('wonBid').value,
+      shipUSD: $('wonShip') && $('wonShip').value
+    });
+    if (!(entry.bidUSD > 0)) {
+      line.textContent = 'Landed includes Intl ship ~US$' + opts.intl.toFixed(2) + '.';
+      return;
+    }
+    var landed = W.landedAud(entry, fx(), opts.intl);
+    line.textContent = 'Landed A$' + landed.toFixed(2) + ' · Intl ship ~US$' + opts.intl.toFixed(2);
   }
 
   function saveWon() {
@@ -204,7 +237,7 @@
     });
     localStorage.setItem('fc_who', entry.buyer);
     queueWin(entry);
-    var landed = W.landedAud(entry, fx());
+    var landed = W.landedAud(entry, fx(), chOpts().intl);
     $('wonSheet').classList.add('hidden');
     syncWins().then(function (ok) {
       toast((ok ? 'Win saved' : 'Win saved on this phone') + ' · landed A$' + landed.toFixed(2));
@@ -219,6 +252,8 @@
     renderDecoder('decodeOut', $('decodeTitle').value);
   });
   if ($('wonItBtn')) $('wonItBtn').addEventListener('click', openWon);
+  if ($('wonBid')) $('wonBid').addEventListener('input', renderWonLanded);
+  if ($('wonShip')) $('wonShip').addEventListener('input', renderWonLanded);
   if ($('wonSave')) $('wonSave').addEventListener('click', saveWon);
   if ($('wonCancel')) $('wonCancel').addEventListener('click', function () { $('wonSheet').classList.add('hidden'); });
   if ($('gistToken')) {
@@ -236,7 +271,7 @@
     bindChecks();
   }
 
-  window.FlipExtras = { renderBidLadder: renderBidLadder, staleHtml: staleHtml, syncWins: syncWins };
+  window.FlipExtras = { renderBidLadder: renderBidLadder, renderHomeLadder: renderHomeLadder, staleHtml: staleHtml, syncWins: syncWins };
   renderBidLadder();
   renderHomeLadder();
   syncWins();

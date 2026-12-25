@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 — 25 Dec 2026
+
+- Card Hobby landed cost now includes international shipping per card, default US$1.75.
+
 ## 2.1.0 — 24 Dec 2026
 
 - Home is the first tab, with a quick bid, alerts, card of the day and stock totals.

@@ -33,6 +33,7 @@
       fxSource: 'fallback',
       fxUpdated: null,
       chShipUsd: d.chShipUsd,
+      chIntlUsd: d.chIntlUsd,
       chFeePct: d.chFeePct,
       targetProfitPct: d.targetProfitPct,
       minProfitAud: d.minProfitAud,
@@ -57,6 +58,7 @@
     if (!Number.isFinite(Number(saved.minProfitAud))) out.minProfitAud = base.minProfitAud;
     if (!Number.isFinite(Number(saved.slowProfitAddPct))) out.slowProfitAddPct = base.slowProfitAddPct;
     if (!Number.isFinite(Number(saved.deadProfitPct))) out.deadProfitPct = base.deadProfitPct;
+    if (!Number.isFinite(Number(saved.chIntlUsd)) || Number(saved.chIntlUsd) < 0) out.chIntlUsd = base.chIntlUsd;
     delete out.goodFlipMultiple;
     delete out.slowMultipleAdd;
     delete out.deadMultiple;
@@ -194,6 +196,7 @@
     return {
       fx: currentFx(),
       chShipUsd: Number(settings.chShipUsd),
+      chIntlUsd: Number(settings.chIntlUsd),
       chFeePct: Number(settings.chFeePct),
       targetProfitPct: Number(settings.targetProfitPct),
       minProfitAud: Number(settings.minProfitAud),
@@ -262,6 +265,7 @@
 
   function fillSettingsFields() {
     $('chShip').value = settings.chShipUsd;
+    $('chIntl').value = settings.chIntlUsd;
     $('chFee').value = settings.chFeePct;
     $('targetProfitPct').value = settings.targetProfitPct;
     $('minProfit').value = settings.minProfitAud;
@@ -638,7 +642,11 @@
     renderLiquidity('sold30', 'sold30Chips', 'bidLiqRow', 'bidLiqBadge', 'bidDeadWarn', result);
 
     if (result.bid) {
+      var feeUsd = (result.bid.bidUsd + result.shipPerCard) * (Number(settings.chFeePct) / 100);
       $('bidResultCard').classList.remove('hidden');
+      $('domShipOut').textContent = 'US$' + Number(result.shipPerCard).toFixed(2);
+      $('chFeeOut').textContent = 'US$' + feeUsd.toFixed(2);
+      $('intlShipOut').textContent = '~US$' + Number(result.intlPerCard).toFixed(2);
       $('landedOut').textContent = moneyAud(result.bid.landed);
       $('bidProfitOut').textContent = moneyAud(result.bid.profit);
       $('bidProfitOut').className = result.bid.profit > 0 ? 'v good' : 'v loss';
@@ -772,6 +780,11 @@
     calcShow();
     updateShareButtons();
     renderShareBanner();
+    if (window.FlipExtras) {
+      window.FlipExtras.renderBidLadder();
+      window.FlipExtras.renderHomeLadder();
+    }
+    if (window.FlipHomeRefresh) window.FlipHomeRefresh();
   }
 
   function renderHistory() {
@@ -1049,9 +1062,11 @@
     $('exportCsv').addEventListener('click', exportCsv);
     $('clearBtn').addEventListener('click', clearCurrent);
 
-    ['chShip', 'chFee', 'targetProfitPct', 'minProfit', 'slowProfitAdd', 'deadProfitPct', 'flawPct'].forEach(function (id) {
+    ['chShip', 'chIntl', 'chFee', 'targetProfitPct', 'minProfit', 'slowProfitAdd', 'deadProfitPct', 'flawPct'].forEach(function (id) {
       $(id).addEventListener('input', function () {
         settings.chShipUsd = parseFloat($('chShip').value) || 0;
+        settings.chIntlUsd = parseFloat($('chIntl').value);
+        if (!Number.isFinite(settings.chIntlUsd) || settings.chIntlUsd < 0) settings.chIntlUsd = 1.75;
         settings.chFeePct = parseFloat($('chFee').value) || 0;
         settings.targetProfitPct = parseFloat($('targetProfitPct').value);
         if (!Number.isFinite(settings.targetProfitPct)) settings.targetProfitPct = 10;

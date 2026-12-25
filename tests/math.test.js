@@ -32,11 +32,32 @@ function check(name, fn) {
   console.log('ok  ' + name);
 }
 
-check('Whatnot, comp 45, FX 1.5206, 1 card: max bid US$19.39 and profit A$4.50', () => {
+check('Whatnot, comp 45, FX 1.5206, 1 card: max bid US$17.72 and profit A$4.50', () => {
   const r = maxBid();
-  assert.strictEqual(r2(r.maxBid), 19.39);
+  assert.strictEqual(r2(r.maxBid), 17.72);
   assert.strictEqual(r2(r.profitAtMax), 4.50);
   assert.strictEqual(r2(r.targetProfit), 4.50);
+});
+
+check('Card Hobby landed adds intl shipping after the 5% fee', () => {
+  const r = maxBid({ bidUsd: 20 });
+  const landed = ((20 + 2.72) * 1.05 + 1.75) * FX;
+  assert.ok(Math.abs(r.bid.landed - landed) < 1e-9);
+  assert.strictEqual(r.intlPerCard, 1.75);
+  const noIntl = M.cloneDefaults();
+  noIntl.fx = FX;
+  noIntl.chIntlUsd = 0;
+  const plain = maxBid({ bidUsd: 20, settings: noIntl });
+  assert.ok(Math.abs((r.bid.landed - plain.bid.landed) - 1.75 * FX) < 1e-9);
+});
+
+check('max bid formula floors at 0 and matches the Card Hobby inversion', () => {
+  const r = maxBid();
+  const expected = ((r.targetLanded / FX) - 1.75) / 1.05 - 2.72;
+  assert.ok(Math.abs(r.maxBid - expected) < 1e-9);
+  const cheap = maxBid({ comps: [4] });
+  assert.strictEqual(cheap.maxBid, 0);
+  assert.strictEqual(cheap.dontBuy, true);
 });
 
 check('US$19.39 at FX 1.5206 is about A$29.48', () => {
@@ -46,7 +67,7 @@ check('US$19.39 at FX 1.5206 is about A$29.48', () => {
 check('eBay max bid is lower than Whatnot for the same A$45 comp', () => {
   const wn = maxBid({ platformId: 'whatnot' });
   const eb = maxBid({ platformId: 'ebay' });
-  assert.strictEqual(r2(eb.maxBid), 17.10);
+  assert.strictEqual(r2(eb.maxBid), 15.44);
   assert.strictEqual(r2(eb.profitAtMax), 4.50);
   assert.ok(eb.maxBid < wn.maxBid);
 });
@@ -54,12 +75,12 @@ check('eBay max bid is lower than Whatnot for the same A$45 comp', () => {
 check('each platform gets its own max bid', () => {
   const ids = ['whatnot', 'ebay', 'facebook', 'cardshow', 'paypal'];
   const bids = ids.map((id) => r2(maxBid({ platformId: id }).maxBid));
-  assert.deepStrictEqual(bids, [19.39, 17.10, 22.65, 22.65, 21.73]);
+  assert.deepStrictEqual(bids, [17.72, 15.44, 20.98, 20.98, 20.06]);
 });
 
-check('Whatnot break-even US$22.20', () => {
+check('Whatnot break-even US$20.54', () => {
   const r = maxBid();
-  assert.strictEqual(r2(r.breakEvenBid), 22.20);
+  assert.strictEqual(r2(r.breakEvenBid), 20.54);
 });
 
 check('Whatnot net A$39.80', () => {
@@ -67,9 +88,9 @@ check('Whatnot net A$39.80', () => {
   assert.strictEqual(r2(r.net), 39.80);
 });
 
-check('US$20 bid profit A$3.52 THIN', () => {
+check('US$20 bid profit A$0.86 THIN', () => {
   const r = maxBid({ bidUsd: 20 });
-  assert.strictEqual(r2(r.bid.profit), 3.52);
+  assert.strictEqual(r2(r.bid.profit), 0.86);
   assert.strictEqual(r.bid.verdict, 'THIN');
 });
 
@@ -81,14 +102,14 @@ check('bid at max is PROFIT and bid above break-even is LOSS', () => {
   assert.strictEqual(loss.bid.verdict, 'LOSS');
 });
 
-check('eBay break-even US$19.92', () => {
+check('eBay break-even US$18.25', () => {
   const r = maxBid({ platformId: 'ebay' });
-  assert.strictEqual(r2(r.breakEvenBid), 19.92);
+  assert.strictEqual(r2(r.breakEvenBid), 18.25);
 });
 
-check('Facebook break-even US$25.46', () => {
+check('Facebook break-even US$23.80', () => {
   const r = maxBid({ platformId: 'facebook' });
-  assert.strictEqual(r2(r.breakEvenBid), 25.46);
+  assert.strictEqual(r2(r.breakEvenBid), 23.80);
 });
 
 check('comps 40, 45 and 90 give comp used 45', () => {

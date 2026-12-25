@@ -16,6 +16,7 @@
   var DEFAULTS = {
     fx: FALLBACK_FX,
     chShipUsd: 2.72,
+    chIntlUsd: 1.75,
     chFeePct: 5,
     targetProfitPct: 10,
     minProfitAud: 2,
@@ -121,6 +122,28 @@
     return ship / cards;
   }
 
+  function intlPerCard(settings) {
+    var n = num(settings && settings.chIntlUsd, DEFAULTS.chIntlUsd);
+    if (!(n >= 0)) return DEFAULTS.chIntlUsd;
+    return n;
+  }
+
+  /**
+   * Card Hobby landed AUD.
+   * ((bid + domestic ship) * fee + intl per card) * FX + parcel extra.
+   * International shipping is not subject to the Card Hobby fee.
+   */
+  function chLandedAud(bidUsd, shipUsd, intlUsd, chFee, fx, extraAud) {
+    return ((num(bidUsd, 0) + num(shipUsd, 0)) * num(chFee, 1.05) + num(intlUsd, 0)) * num(fx, FALLBACK_FX) + num(extraAud, 0);
+  }
+
+  function bidFromLanded(targetLanded, extraAud, fx, intlUsd, chFee, shipUsd) {
+    var rate = num(fx, 0);
+    var fee = num(chFee, 0);
+    if (!(rate > 0) || !(fee > 0)) return 0;
+    return ((num(targetLanded, 0) - num(extraAud, 0)) / rate - num(intlUsd, 0)) / fee - num(shipUsd, 0);
+  }
+
   function soldCountFrom(value) {
     if (value === '' || value == null) return null;
     var n = num(value, NaN);
@@ -181,19 +204,21 @@
     }
 
     var shipCard = shipPerCard(settings.chShipUsd, input.cardsInOrder);
+    var intlCard = intlPerCard(settings);
     var extra = extraShare(input.parcelAud, input.parcelCards);
     var net = netFromSale(compUsed, platform);
     var breakEvenLanded = net - extra;
-    var denom = fx * chFee;
-    var breakEvenBid = denom > 0 ? breakEvenLanded / denom - shipCard : 0;
+    var breakEvenBid = bidFromLanded(breakEvenLanded, extra, fx, intlCard, chFee, shipCard);
+    if (breakEvenBid < 0) breakEvenBid = 0;
     var targetProfitPct = targetProfitPctFor(settings, sold);
     var targetProfit = targetProfitFor(compUsed, settings, sold);
     var targetLanded = breakEvenLanded - targetProfit;
-    var maxBid = denom > 0 ? targetLanded / denom - shipCard : 0;
+    var maxBid = bidFromLanded(targetLanded, extra, fx, intlCard, chFee, shipCard);
+    if (maxBid < 0) maxBid = 0;
     var profitAtMax = net - extra - targetLanded;
     var dontBuy = !(maxBid > 0);
 
-    var landedAtMax = (maxBid + shipCard) * chFee * fx + extra;
+    var landedAtMax = chLandedAud(maxBid, shipCard, intlCard, chFee, fx, extra);
     var result = {
       ok: true,
       compUsed: compUsed,
@@ -201,6 +226,7 @@
       flawed: !!input.flawed,
       platform: platform,
       shipPerCard: shipCard,
+      intlPerCard: intlCard,
       extra: extra,
       net: net,
       breakEvenLanded: breakEvenLanded,
@@ -224,7 +250,7 @@
     var bid = num(input.bidUsd, NaN);
     var landedForSafe = landedAtMax;
     if (Number.isFinite(bid)) {
-      var landed = (bid + shipCard) * chFee * fx + extra;
+      var landed = chLandedAud(bid, shipCard, intlCard, chFee, fx, extra);
       var profit = net - landed;
       var roi = landed !== 0 ? profit / landed : 0;
       result.bid = {
@@ -543,6 +569,9 @@
     liquidityLabel: liquidityLabel,
     targetProfitPctFor: targetProfitPctFor,
     targetProfitFor: targetProfitFor,
+    intlPerCard: intlPerCard,
+    chLandedAud: chLandedAud,
+    bidFromLanded: bidFromLanded,
     calcMaxBid: calcMaxBid,
     calcShow: calcShow,
     calcSellPrice: calcSellPrice,

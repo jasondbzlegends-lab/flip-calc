@@ -5,16 +5,35 @@
   'use strict';
 
   var SHIP = 2.72;
+  var INTL = 1.75;
   var FEE = 1.05;
   var FX = 1.5206;
 
-  function landedAud(bidUsd, fx) {
-    return (Number(bidUsd) + SHIP) * FEE * (Number(fx) || FX);
+  function optsFrom(fx, extra) {
+    extra = extra || {};
+    var ship = extra.ship == null || extra.ship === '' ? SHIP : Number(extra.ship);
+    var intl = extra.intl == null || extra.intl === '' ? INTL : Number(extra.intl);
+    var fee = extra.fee == null || extra.fee === '' ? FEE : Number(extra.fee);
+    if (!Number.isFinite(ship) || ship < 0) ship = SHIP;
+    if (!Number.isFinite(intl) || intl < 0) intl = INTL;
+    if (!Number.isFinite(fee) || fee <= 0) fee = FEE;
+    return {
+      fx: Number(fx) || FX,
+      ship: ship,
+      intl: intl,
+      fee: fee
+    };
   }
 
-  function maxBidUsd(compAud, fx) {
-    var rate = Number(fx) || FX;
-    return (Number(compAud) * 0.87 - 3) / rate / FEE - SHIP;
+  function landedAud(bidUsd, fx, extra) {
+    var o = optsFrom(fx, extra);
+    return ((Number(bidUsd) + o.ship) * o.fee + o.intl) * o.fx;
+  }
+
+  function maxBidUsd(compAud, fx, extra) {
+    var o = optsFrom(fx, extra);
+    var bid = ((Number(compAud) * 0.87 - 3) / o.fx - o.intl) / o.fee - o.ship;
+    return bid > 0 ? bid : 0;
   }
 
   function ebayNet(compAud) {
@@ -36,10 +55,10 @@
     return 50;
   }
 
-  function bidLadder(compAud, fx) {
+  function bidLadder(compAud, fx, extra) {
     var comp = Number(compAud);
-    var rate = Number(fx) || FX;
-    var maxBid = maxBidUsd(comp, rate);
+    var o = optsFrom(fx, extra);
+    var maxBid = maxBidUsd(comp, o.fx, extra);
     if (!(comp > 0) || !(maxBid > 0)) return [];
     var step = niceStep(maxBid);
     var center = Math.max(step, Math.round(maxBid / step) * step);
@@ -47,7 +66,7 @@
     for (var i = -3; i <= 3; i++) {
       var bid = center + i * step;
       if (bid <= 0) continue;
-      var landed = landedAud(bid, rate);
+      var landed = landedAud(bid, o.fx, extra);
       var multiple = landed > 0 ? comp / landed : 0;
       rows.push({
         bidUsd: bid,
@@ -74,6 +93,7 @@
     var raw = Number(input.raw) || 0;
     var cost = input.cost == null || input.cost === '' ? 100 : Number(input.cost);
     var bid = Number(input.bid) || 0;
+    var extra = { ship: input.ship, intl: input.intl, fee: input.fee };
     var fx = Number(input.fx) || FX;
     var grades = input.grades || [
       { name: 'PSA 10', comp: Number(input.psa10) || 0, chance: 10 },
@@ -84,7 +104,7 @@
     var ev = grades.reduce(function (sum, g) {
       return sum + (Number(g.comp) || 0) * ((Number(g.chance) || 0) / totalChance);
     }, 0);
-    var landed = bid > 0 ? landedAud(bid, fx) : 0;
+    var landed = bid > 0 ? landedAud(bid, fx, extra) : 0;
     var worst = raw * 0.9;
     grades.forEach(function (g) {
       if ((Number(g.comp) || 0) < worst) worst = Number(g.comp) || 0;
@@ -98,12 +118,15 @@
       ev: Math.round(ev * 100) / 100,
       evProfit: Math.round(evProfit * 100) / 100,
       worstProfit: Math.round(worstProfit * 100) / 100,
+      landedAud: Math.round(landed * 100) / 100,
+      intlUsd: optsFrom(fx, extra).intl,
       verdict: verdict
     };
   }
 
   return {
     SHIP: SHIP,
+    INTL: INTL,
     landedAud: landedAud,
     maxBidUsd: maxBidUsd,
     bidLadder: bidLadder,
