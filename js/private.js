@@ -267,7 +267,7 @@
         (row.Comp_Date ? ' · ' + escapeHtml(row.Comp_Date) : '') +
         (row.Comp_Grade ? ' · ' + escapeHtml(row.Comp_Grade) : '') + '</div>' +
         (row.Verdict ? '<div class="stock-meta">' + escapeHtml(row.Verdict) + '</div>' : '') +
-        (safeLink ? '<a href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener">Open</a> ' : '') +
+        (safeLink ? ((window.FlipHobby && window.FlipHobby.itemIdFrom(safeLink)) ? window.FlipHobby.linksHtml(safeLink, safeLink) : '<a href="' + escapeHtml(safeLink) + '" target="_blank" rel="noopener">Open</a>') + ' ' : '') +
         '<button type="button" class="btn secondary" data-calc="' + idx + '">Calc</button>' +
         '</article>';
     }).join('');

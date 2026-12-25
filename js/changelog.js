@@ -7,8 +7,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var APP_VERSION = '2.4.0';
+  var APP_VERSION = '2.5.0';
   var CHANGELOG = [
+    {
+      version: '2.5.0',
+      date: '25 Dec 2026',
+      items: [
+        'Card Hobby item links can open the Card Hobby app, with a website fallback and a Settings switch.'
+      ]
+    },
     {
       version: '2.4.0',
       date: '25 Dec 2026',

@@ -253,7 +253,7 @@ if (typeof document !== 'undefined') {
           var price = s.priceAud != null ? aud(s.priceAud) : (s.priceUsd != null ? 'US$' + M.round2(s.priceUsd).toFixed(2) : '');
           solds.push('<div class="stock-meta">' + escapeHtml(s.date || '') +
             (price ? ' · ' + price : '') +
-            (s.url ? ' · <a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.source || 'Source') + '</a>' : '') +
+            (s.url ? ' · ' + ((window.FlipHobby && window.FlipHobby.itemIdFrom(s.url)) ? window.FlipHobby.linksHtml(s.url, s.url) : '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.source || 'Source') + '</a>') : '') +
             '</div>');
         });
       });

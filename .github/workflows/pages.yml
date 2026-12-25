@@ -46,6 +46,8 @@ jobs:
         run: node tests/scan.test.js
       - name: Run nav tests
         run: node tests/nav.test.js
+      - name: Run Card Hobby link tests
+        run: node tests/hobby.test.js
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

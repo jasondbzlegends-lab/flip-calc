@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 — 25 Dec 2026
+
+- Card Hobby item links can open the Card Hobby app, with a website fallback and a Settings switch.
+
 ## 2.4.0 — 25 Dec 2026
 
 - The bottom bar is now Bid, My Bids, Sell and More. Older tab names still open the same screens.

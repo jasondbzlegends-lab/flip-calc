@@ -1182,6 +1182,17 @@ body.public-card { padding-bottom: 24px; }
 .scan-badge.PASS, .scan-badge.OUTBID { background: var(--liq-dead); }
 .scan-badge.UNVERIFIED { background: var(--tag-hold); }
 .scan-comp { margin-top: 4px; }
+.hobby-links { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.hobby-app {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--mint-ink);
+  font-weight: 800;
+  padding: 8px 12px;
+}
+.hobby-web { color: var(--blue); font-weight: 800; }
 .stale { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; }
 .stale-amber { color: var(--amber); }
 .stale-red { color: var(--red); }

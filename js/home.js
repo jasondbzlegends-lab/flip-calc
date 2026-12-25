@@ -271,6 +271,12 @@ if (typeof document !== 'undefined') {
           return;
         }
       }
+      if (window.FlipHobby && window.FlipHobby.itemIdFrom(alert.link)) {
+        window.FlipHobby.openItem(alert.link, alert.link, {
+          preferApp: window.FlipHobby.preferApp(loadJson('fc_settings', {}) || {})
+        });
+        return;
+      }
       if (/^https?:\/\//i.test(alert.link)) window.open(alert.link, '_blank', 'noopener');
     }
 

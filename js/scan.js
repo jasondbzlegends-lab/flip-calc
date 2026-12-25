@@ -263,7 +263,7 @@ if (typeof document !== 'undefined') {
           (item.ratio ? ' · ' + item.ratio.toFixed(2) + 'x' : '') + '</div>' +
           (item.comp_type || item.comp_date ? '<div class="stock-meta">' + escapeHtml([item.comp_type, item.comp_date].filter(Boolean).join(' · ')) + '</div>' : '') +
           (item.notes ? '<div class="stock-meta">' + escapeHtml(item.notes) + '</div>' : '') +
-          '<a href="' + escapeHtml(S.itemUrl(item.id)) + '" target="_blank" rel="noopener">Open on Card Hobby</a>' +
+          (window.FlipHobby ? window.FlipHobby.linksHtml(item.id, S.itemUrl(item.id)) : '<a href="' + escapeHtml(S.itemUrl(item.id)) + '" target="_blank" rel="noopener">Open on Card Hobby</a>') +
           '<label class="field" for="scanComp-' + escapeHtml(item.id) + '">Recalc max bid from comp (AUD)</label>' +
           '<input id="scanComp-' + escapeHtml(item.id) + '" class="scan-comp" data-scan-comp="' + escapeHtml(item.id) + '" type="number" inputmode="decimal" placeholder="e.g. 45" autocomplete="off">' +
           '<div class="stock-meta" data-scan-recalc="' + escapeHtml(item.id) + '">Type a sold price to recalc.</div>' +
@@ -289,7 +289,7 @@ if (typeof document !== 'undefined') {
           '<div class="scan-max' + (outbid ? ' outbid' : '') + '">' + moneyUsd(item.my_max_usd) + '</div>' +
           '<div class="stock-meta">Current bid ' + moneyUsd(item.usd) + '</div>' +
           (outbid ? '' : '<div class="stock-meta">Headroom ' + moneyUsd(room) + '</div>') +
-          '<a href="' + escapeHtml(S.itemUrl(item.id)) + '" target="_blank" rel="noopener">Open on Card Hobby</a>' +
+          (window.FlipHobby ? window.FlipHobby.linksHtml(item.id, S.itemUrl(item.id)) : '<a href="' + escapeHtml(S.itemUrl(item.id)) + '" target="_blank" rel="noopener">Open on Card Hobby</a>') +
           '</article>';
       }).join('');
     }

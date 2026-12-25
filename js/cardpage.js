@@ -36,7 +36,7 @@
     var solds = card.recentSolds.length
       ? '<section class="public-block"><h2>Recent solds</h2>' + card.recentSolds.map(function (sold) {
         var price = money(sold.priceAUD);
-        var link = sold.url ? '<a href="' + escapeHtml(sold.url) + '" target="_blank" rel="noopener">' + escapeHtml(sold.source || 'Source') + '</a>' : escapeHtml(sold.source || '');
+        var link = sold.url ? ((window.FlipHobby && window.FlipHobby.itemIdFrom(sold.url)) ? window.FlipHobby.linksHtml(sold.url, sold.url) : '<a href="' + escapeHtml(sold.url) + '" target="_blank" rel="noopener">' + escapeHtml(sold.source || 'Source') + '</a>') : escapeHtml(sold.source || '');
         return '<div class="public-sold">' + escapeHtml(sold.date || '') + (price ? ' · ' + price : '') + (link ? ' · ' + link : '') + '</div>';
       }).join('') + '</section>'
       : '';

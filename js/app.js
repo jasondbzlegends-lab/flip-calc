@@ -41,6 +41,7 @@
       deadProfitPct: d.deadProfitPct,
       settingsVersion: 3,
       flawDiscountPct: d.flawDiscountPct,
+      openCardHobbyApp: true,
       platforms: d.platforms
     };
   }
@@ -59,6 +60,8 @@
     if (!Number.isFinite(Number(saved.slowProfitAddPct))) out.slowProfitAddPct = base.slowProfitAddPct;
     if (!Number.isFinite(Number(saved.deadProfitPct))) out.deadProfitPct = base.deadProfitPct;
     if (!Number.isFinite(Number(saved.chIntlUsd)) || Number(saved.chIntlUsd) < 0) out.chIntlUsd = base.chIntlUsd;
+    if (saved.openCardHobbyApp == null) out.openCardHobbyApp = true;
+    else out.openCardHobbyApp = saved.openCardHobbyApp !== false;
     delete out.goodFlipMultiple;
     delete out.slowMultipleAdd;
     delete out.deadMultiple;
@@ -186,6 +189,7 @@
     });
     var hapticsOn = !window.FlipHaptics || window.FlipHaptics.enabled();
     setToggle($('hapticsToggle'), hapticsOn);
+    setToggle($('cardHobbyAppToggle'), settings.openCardHobbyApp !== false);
   }
 
   function compsFrom(a, b, c) {
@@ -1128,6 +1132,11 @@
       var on = $('hapticsToggle').getAttribute('aria-pressed') !== 'true';
       if (window.FlipHaptics) window.FlipHaptics.setEnabled(on);
       setToggle($('hapticsToggle'), on);
+    });
+    $('cardHobbyAppToggle').addEventListener('click', function () {
+      settings.openCardHobbyApp = settings.openCardHobbyApp === false;
+      setToggle($('cardHobbyAppToggle'), settings.openCardHobbyApp !== false);
+      persistSettings();
     });
 
     $('resetSettings').addEventListener('click', function () {
